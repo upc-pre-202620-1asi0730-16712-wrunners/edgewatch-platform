@@ -2,6 +2,19 @@
 
 All notable changes to the EdgeWatch Platform are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-28
+### Added
+- Nested resources `GET /hvof-systems/{id}/recipes`, `GET /customers/{id}/components`, `GET /customers/{id}/recuperations` and `GET /recuperations/{id}/spray-sessions`; a missing parent answers `404`.
+- `global.json` pinning the .NET 10 SDK and `.dockerignore`.
+- `CONTRIBUTING.md`, `LICENSE.md` (MIT) and `docs/adrs.md` (ADR-001 … ADR-011).
+
+### Changed
+- `GET /users`, `GET /hvof-systems`, `GET /customers`, `GET /recuperations` and `GET /spray-sessions` list the signed-in user's organization and no longer take `organizationId`, `supplierOrganizationId`, `customerId` or `recuperationId` query parameters (ADR-011).
+- Dockerfile simplified to a publish stage and an `aspnet:10.0` runtime stage listening on port 8080.
+
+### Removed
+- `GET /recipes?hvofSystemId=` (replaced by the nested resource).
+
 ## [1.0.1] - 2026-11-11
 ### Added
 - `.gitattributes` normalizing line endings to LF.
