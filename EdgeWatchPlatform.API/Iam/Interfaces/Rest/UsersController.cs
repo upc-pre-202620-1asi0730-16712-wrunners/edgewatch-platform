@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Iam.Application.CommandServices;
 using EdgeWatchPlatform.API.Iam.Application.QueryServices;
@@ -69,17 +68,15 @@ public class UsersController(
             found => Ok(UserResourceFromEntityAssembler.ToResourceFromEntity(found)), id);
     }
 
-    /// <summary>Lists the users of an organization (only the signed-in user's organization).</summary>
+    /// <summary>Lists the users of the signed-in user's organization.</summary>
     [HttpGet]
-    [EndpointSummary("Get the users of an organization")]
+    [EndpointSummary("Get the users of the signed-in user's organization")]
     [ProducesResponseType(typeof(IEnumerable<UserResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> GetAllUsersByOrganizationId([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidOrganizationId")] int organizationId, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllUsers(CancellationToken cancellationToken)
     {
         var currentUser = (IamUser)HttpContext.Items["User"]!;
-        if (currentUser.OrganizationId != organizationId)
-            return IamActionResultAssembler.ToActionResultFromError(this, IamError.Forbidden, IamErrors.Forbidden, problemDetailsFactory);
-        var users = await userQueryService.Handle(new GetAllUsersByOrganizationIdQuery(organizationId), cancellationToken);
+        var users = await userQueryService.Handle(new GetAllUsersByOrganizationIdQuery(currentUser.OrganizationId), cancellationToken);
         return Ok(users.Select(UserResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
