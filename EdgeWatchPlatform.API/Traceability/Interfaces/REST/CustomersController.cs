@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Configuration;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Localization;
@@ -9,6 +8,7 @@ using EdgeWatchPlatform.API.Traceability.Interfaces.REST.Transform;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
 
 namespace EdgeWatchPlatform.API.Traceability.Interfaces.REST;
 
@@ -35,15 +35,14 @@ public class CustomersController(
         return ActionResultFromRegisterCustomerResultAssembler.ToActionResult(result, localizer, Request);
     }
 
-    /// <summary>Lists customers, optionally filtered by supplier organization.</summary>
+    /// <summary>Lists the customers of the signed-in user's organization.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<CustomerResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllCustomers([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidOrganizationId")] int? supplierOrganizationId, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllCustomers(CancellationToken cancellationToken)
     {
-        var customers = supplierOrganizationId is { } organizationId
-            ? await queryService.Handle(new GetAllCustomersBySupplierOrganizationIdQuery(organizationId), cancellationToken)
-            : await queryService.Handle(new GetAllCustomersQuery(), cancellationToken);
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
+        var customers = await queryService.Handle(new GetAllCustomersBySupplierOrganizationIdQuery(organizationId), cancellationToken);
         return Ok(customers.Select(CustomerResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
