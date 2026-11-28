@@ -7,7 +7,7 @@ REST API of **EdgeWatch**, the platform by **WebRunners** for the traceability a
 | Context | Aggregates | Endpoints |
 |---|---|---|
 | **IAM** | `Organization`, `User`, `Role` | `POST /users` (sign-up), `POST /tokens` (sign-in), `GET /roles`, `GET /users` (signed-in organization), `GET /users/me`, `PUT /users/{id}/roles` |
-| **Equipment** | `HvofSystem` (subsystems, parts, controllers), `Recipe` (parameters, applicabilities) | `/hvof-systems`, `/hvof-systems/{id}/subsystems`, `/hvof-systems/{id}/subsystems/{id}/parts`, `/hvof-systems/{id}/controllers`, `/recipes`, `PATCH /recipes/{id}/status` |
+| **Equipment** | `HvofSystem` (subsystems, parts, controllers), `Recipe` (parameters, applicabilities) | `/hvof-systems`, `/hvof-systems/{id}/subsystems`, `/hvof-systems/{id}/subsystems/{id}/parts`, `/hvof-systems/{id}/controllers`, `/hvof-systems/{id}/recipes`, `/recipes/{id}`, `PATCH /recipes/{id}/status` |
 | **Traceability** | `Customer`, `RecoveredComponent`, `Recuperation` | `/customers`, `/components`, `/recuperations`, `PATCH /recuperations/{id}` |
 | **Process Monitoring** | `SpraySession` (frozen recipe bands), `ProcessReading` | `/spray-sessions`, `PATCH /spray-sessions/{id}`, `/spray-sessions/{id}/readings`, `/spray-sessions/{id}/deviations` |
 | **Fault Diagnosis** | `FaultRule`, `FaultCase` | `/fault-rules`, `/fault-cases`, `PATCH /fault-cases/{id}` |

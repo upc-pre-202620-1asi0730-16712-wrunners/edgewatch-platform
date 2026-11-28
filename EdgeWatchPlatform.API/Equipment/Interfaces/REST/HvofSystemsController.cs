@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Equipment.Application.Services;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Queries;
@@ -7,6 +6,7 @@ using EdgeWatchPlatform.API.Equipment.Interfaces.REST.Transform;
 using EdgeWatchPlatform.API.Shared.Interfaces.Rest.ProblemDetails;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
+using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
 
 namespace EdgeWatchPlatform.API.Equipment.Interfaces.REST;
 
@@ -61,13 +61,14 @@ public class HvofSystemsController(
             system => Ok(HvofSystemResourceFromEntityAssembler.ToResourceFromEntity(system)), id);
     }
 
-    /// <summary>Lists the HVOF systems of an organization.</summary>
+    /// <summary>Lists the HVOF systems of the signed-in user's organization.</summary>
     [HttpGet]
-    [EndpointSummary("Get the HVOF systems of an organization")]
+    [EndpointSummary("Get the HVOF systems of the signed-in user's organization")]
     [ProducesResponseType(typeof(IEnumerable<HvofSystemResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllHvofSystemsByOrganizationId([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidOrganizationId")] int organizationId, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllHvofSystems(CancellationToken cancellationToken)
     {
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
         var systems = await queryService.Handle(new GetAllHvofSystemsByOrganizationIdQuery(organizationId), cancellationToken);
         return Ok(systems.Select(HvofSystemResourceFromEntityAssembler.ToResourceFromEntity));
     }
