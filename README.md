@@ -56,6 +56,12 @@ dotnet ef migrations add <Name> --output-dir Shared/Infrastructure/Persistence/E
 | `TokenSettings:Secret` | `appsettings.*.json` | JWT signing key (`%EDGEWATCH_JWT_SECRET%` in production) |
 | `Cors:AllowedOrigins` | `appsettings.*.json` | Origins of the web application |
 
+## Documentation
+
+- `docs/adrs.md`: architecture decision records.
+- `CONTRIBUTING.md`: development principles, commit conventions and Git Flow.
+- `LICENSE.md`: MIT license.
+
 ## Docker
 
 ```bash
