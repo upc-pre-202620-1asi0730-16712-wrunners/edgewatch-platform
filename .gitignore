@@ -9,5 +9,3 @@ riderModule.iml
 *.user
 appsettings.Local.json
 .env
-CLAUDE.md
-.claude/
