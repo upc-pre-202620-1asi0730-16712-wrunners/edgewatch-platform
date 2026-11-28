@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.CommandServices;
@@ -64,16 +63,15 @@ public class SpraySessionsController(
             : Ok(SpraySessionResourceFromEntityAssembler.ToResourceFromEntity(session));
     }
 
-    /// <summary>Lists the sessions of the signed-in user's organization, optionally filtered by recuperation.</summary>
+    /// <summary>Lists the spray sessions of the signed-in user's organization.</summary>
     [HttpGet]
-    [EndpointSummary("Get the spray sessions of the organization")]
+    [EndpointSummary("Get the spray sessions of the signed-in user's organization")]
     [ProducesResponseType(typeof(IEnumerable<SpraySessionResource>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAllSpraySessions([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidRecuperationId")] int? recuperationId, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllSpraySessions(CancellationToken cancellationToken)
     {
         var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
-        var sessions = recuperationId is { } recuperation
-            ? (await queryService.Handle(new GetAllSpraySessionsByRecuperationIdQuery(recuperation), cancellationToken)).Where(s => s.OrganizationId == organizationId)
-            : await queryService.Handle(new GetAllSpraySessionsByOrganizationIdQuery(organizationId), cancellationToken);
+        var sessions = await queryService.Handle(new GetAllSpraySessionsByOrganizationIdQuery(organizationId), cancellationToken);
         return Ok(sessions.Select(SpraySessionResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
