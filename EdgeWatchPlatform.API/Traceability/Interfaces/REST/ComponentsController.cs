@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Configuration;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Localization;
@@ -36,15 +35,12 @@ public class ComponentsController(
         return ActionResultFromRegisterComponentResultAssembler.ToActionResult(result, localizer, Request);
     }
 
-    /// <summary>Lists components, optionally filtered by customer.</summary>
+    /// <summary>Lists all recovered components.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<ComponentResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllComponents([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidCustomerId")] int? customerId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllComponents(CancellationToken cancellationToken)
     {
-        var components = customerId is { } id
-            ? await queryService.Handle(new GetAllComponentsByCustomerIdQuery(id), cancellationToken)
-            : await queryService.Handle(new GetAllComponentsQuery(), cancellationToken);
+        var components = await queryService.Handle(new GetAllComponentsQuery(), cancellationToken);
         return Ok(components.Select(ComponentResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
