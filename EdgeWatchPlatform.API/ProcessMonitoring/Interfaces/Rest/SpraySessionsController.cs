@@ -14,7 +14,6 @@ using EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFrameworkCor
 using EdgeWatchPlatform.API.Shared.Interfaces.Rest.ProblemDetails;
 using Microsoft.AspNetCore.Mvc;
 using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
-
 namespace EdgeWatchPlatform.API.ProcessMonitoring.Interfaces.Rest;
 
 /// <summary>Spray session endpoints: start, end, readings and deviations.</summary>
@@ -64,16 +63,15 @@ public class SpraySessionsController(
             : Ok(SpraySessionResourceFromEntityAssembler.ToResourceFromEntity(session));
     }
 
-    /// <summary>Lists the sessions of the signed-in user's organization, optionally filtered by recuperation.</summary>
+    /// <summary>Lists the spray sessions of the signed-in user's organization.</summary>
     [HttpGet]
-    [EndpointSummary("Get the spray sessions of the organization")]
+    [EndpointSummary("Get the spray sessions of the signed-in user's organization")]
     [ProducesResponseType(typeof(IEnumerable<SpraySessionResource>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAllSpraySessions([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidRecuperationId")] int? recuperationId, CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllSpraySessions(CancellationToken cancellationToken)
     {
         var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
-        var sessions = recuperationId is { } recuperation
-            ? (await queryService.Handle(new GetAllSpraySessionsByRecuperationIdQuery(recuperation), cancellationToken)).Where(s => s.OrganizationId == organizationId)
-            : await queryService.Handle(new GetAllSpraySessionsByOrganizationIdQuery(organizationId), cancellationToken);
+        var sessions = await queryService.Handle(new GetAllSpraySessionsByOrganizationIdQuery(organizationId), cancellationToken);
         return Ok(sessions.Select(SpraySessionResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
@@ -100,7 +98,7 @@ public class SpraySessionsController(
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> IngestProcessReadings(int id, [FromBody] [MinLength(1, ErrorMessage = "RequiredReadings")] IReadOnlyCollection<ProcessReadingItemResource> resources, CancellationToken cancellationToken)
+    public async Task<IActionResult> IngestProcessReadings(int id, [FromBody][MinLength(1, ErrorMessage = "RequiredReadings")] IReadOnlyCollection<ProcessReadingItemResource> resources, CancellationToken cancellationToken)
     {
         var command = IngestProcessReadingsCommandFromResourceAssembler.ToCommandFromResource(id, resources);
         var result = await commandService.Handle(command, cancellationToken);
