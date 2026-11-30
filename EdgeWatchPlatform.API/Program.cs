@@ -1,3 +1,4 @@
+using EdgeWatchPlatform.API.FaultDiagnosis.Infrastructure.Configuration;
 using System.Globalization;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
@@ -244,6 +245,7 @@ builder.Services.AddScoped<IFaultRuleCommandService, FaultRuleCommandService>();
 builder.Services.AddScoped<IFaultRuleQueryService, FaultRuleQueryService>();
 builder.Services.AddScoped<IFaultCaseCommandService, FaultCaseCommandService>();
 builder.Services.AddScoped<IFaultCaseQueryService, FaultCaseQueryService>();
+builder.Services.Configure<FaultRecurrenceSettings>(builder.Configuration.GetSection("FaultDiagnosis"));
 
 // Dependency injection — Reporting
 builder.Services.AddScoped<IReportTemplateRepository, ReportTemplateRepository>();
@@ -252,6 +254,10 @@ builder.Services.AddScoped<IReportTemplateCommandService, ReportTemplateCommandS
 builder.Services.AddScoped<IReportTemplateQueryService, ReportTemplateQueryService>();
 builder.Services.AddScoped<IGeneratedReportCommandService, GeneratedReportCommandService>();
 builder.Services.AddScoped<IGeneratedReportQueryService, GeneratedReportQueryService>();
+builder.Services.AddScoped<IPcrComplianceQueryService, PcrComplianceQueryService>();
+builder.Services.AddScoped<EdgeWatchPlatform.API.Reporting.Application.Internal.OutboundServices.Acl.ExternalTraceabilityService>();
+builder.Services.AddScoped<EdgeWatchPlatform.API.Reporting.Application.Internal.OutboundServices.Acl.ExternalProcessMonitoringService>();
+builder.Services.AddScoped<EdgeWatchPlatform.API.Reporting.Application.Internal.OutboundServices.Acl.ExternalIamService>();
 
 // Mediator: command pipeline behaviors and domain event handlers discovered in this assembly
 builder.Services.AddScoped(typeof(ICommandPipelineBehavior<>), typeof(LoggingCommandBehavior<>));

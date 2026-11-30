@@ -12,6 +12,11 @@ public static class ReportingErrors
     /// <summary>Carries the domain message of the rejected layout; the code is intentionally not localized so the message is shown as is.</summary>
     public static Error InvalidTemplateLayout(string reason) => Error.Validation("Reporting.InvalidTemplateLayout", reason.Replace("{", "{{").Replace("}", "}}"));
     public static readonly Error Forbidden = Error.Forbidden("Reporting.Forbidden", "Only organization administrators and quality engineers manage report templates.");
+    public static readonly Error RecuperationNotFound = Error.NotFound("Reporting.RecuperationNotFound", "The recuperation {0} was not found.");
+    public static readonly Error RecuperationNotCompleted = Error.Failure("Reporting.RecuperationNotCompleted", "The recuperation {0} must be COMPLETED or DELIVERED to issue its certificate.");
+    public static readonly Error SessionsWithDeviations = Error.Failure("Reporting.SessionsWithDeviations", "The recuperation {0} has sessions still active or with shutdown readings; no certificate can be issued.");
+    public static readonly Error NoCertificateTemplate = Error.Failure("Reporting.NoCertificateTemplate", "The organization has no active QUALITY_CERTIFICATE template.");
+    public static readonly Error ComponentNotFound = Error.NotFound("Reporting.ComponentNotFound", "The component {0} was not found.");
     public static readonly Error DatabaseError = Error.Unexpected("Reporting.DatabaseError", "A database error occurred during the reporting operation.");
     public static readonly Error InternalServerError = Error.Unexpected("Reporting.InternalServerError", "An unexpected error occurred in Reporting.");
 }

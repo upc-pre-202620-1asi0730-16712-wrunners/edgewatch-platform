@@ -11,6 +11,11 @@ public static class ReportingActionResultAssembler
     public static int ToStatusCodeFromReportingError(ReportingError error) => error switch
     {
         ReportingError.ReportTemplateNotFound => StatusCodes.Status404NotFound,
+        ReportingError.RecuperationNotFound => StatusCodes.Status404NotFound,
+        ReportingError.ComponentNotFound => StatusCodes.Status404NotFound,
+        ReportingError.RecuperationNotCompleted => StatusCodes.Status422UnprocessableEntity,
+        ReportingError.SessionsWithDeviations => StatusCodes.Status422UnprocessableEntity,
+        ReportingError.NoCertificateTemplate => StatusCodes.Status422UnprocessableEntity,
         ReportingError.GeneratedReportNotFound => StatusCodes.Status404NotFound,
         ReportingError.DuplicateReportTemplate => StatusCodes.Status409Conflict,
         ReportingError.ReportTemplateArchived => StatusCodes.Status422UnprocessableEntity,

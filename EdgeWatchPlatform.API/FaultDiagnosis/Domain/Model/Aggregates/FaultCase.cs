@@ -47,6 +47,20 @@ public partial class FaultCase : AggregateRoot
     public int? ResolvedBy { get; private set; }
     public DateTimeOffset? ResolvedAt { get; private set; }
     public string? ResolutionNotes { get; private set; }
+    /// <summary>US29: the same parameter and band reached the recurrence threshold on this system within the period.</summary>
+    public bool Recurring { get; private set; }
+    public int OccurrencesInPeriod { get; private set; }
+    public int RecurrencePeriodDays { get; private set; }
+
+    /// <summary>Marks the case as part of a recurring pattern (occurrences include this case) and raises the pattern event.</summary>
+    public void MarkRecurring(int occurrencesInPeriod, int periodDays)
+    {
+        OccurrencesInPeriod = occurrencesInPeriod;
+        RecurrencePeriodDays = periodDays;
+        if (Recurring) return;
+        Recurring = true;
+        AddDomainEvent(new RecurringFaultPatternDetectedEvent(OrganizationId, HvofSystemId, SpraySessionId, Parameter, Band.ToString(), occurrencesInPeriod, periodDays));
+    }
 
     /// <summary>open → acknowledged. Returns false otherwise.</summary>
     public bool TryAcknowledge(int userId)

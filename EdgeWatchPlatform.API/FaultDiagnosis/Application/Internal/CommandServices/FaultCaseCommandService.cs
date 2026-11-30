@@ -1,3 +1,5 @@
+using EdgeWatchPlatform.API.FaultDiagnosis.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 using EdgeWatchPlatform.API.FaultDiagnosis.Application.CommandServices;
 using EdgeWatchPlatform.API.FaultDiagnosis.Domain.Model;
 using EdgeWatchPlatform.API.FaultDiagnosis.Domain.Model.Aggregates;
@@ -13,8 +15,11 @@ public class FaultCaseCommandService(
     IFaultCaseRepository caseRepository,
     IFaultRuleRepository ruleRepository,
     IUnitOfWork unitOfWork,
+    IOptions<FaultRecurrenceSettings> recurrenceOptions,
     ILogger<FaultCaseCommandService> logger) : IFaultCaseCommandService
 {
+    private readonly FaultRecurrenceSettings _recurrence = recurrenceOptions.Value;
+
     /// <inheritdoc />
     public async Task<FaultCase?> Handle(OpenFaultCaseCommand command, CancellationToken cancellationToken = default)
     {
@@ -27,6 +32,11 @@ public class FaultCaseCommandService(
         var faultCase = new FaultCase(command.OrganizationId, command.SpraySessionId, command.HvofSystemId, command.Parameter, command.Band,
             command.Value, command.EpochMillis, rule);
         await caseRepository.AddAsync(faultCase, cancellationToken);
+
+        // US29: the new case plus the ones of the same system, parameter and band within the period reach the threshold → recurring pattern.
+        var since = command.EpochMillis - _recurrence.RecurrencePeriodDays * 86_400_000L;
+        var occurrences = await caseRepository.CountByHvofSystemIdAndParameterAndBandSinceAsync(command.HvofSystemId, command.Parameter, command.Band, since, cancellationToken);
+        if (occurrences >= _recurrence.RecurrenceThreshold) faultCase.MarkRecurring(occurrences, _recurrence.RecurrencePeriodDays);
         return faultCase;
     }
 

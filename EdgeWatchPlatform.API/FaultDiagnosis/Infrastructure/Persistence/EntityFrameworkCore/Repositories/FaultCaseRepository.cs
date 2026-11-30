@@ -9,12 +9,45 @@ namespace EdgeWatchPlatform.API.FaultDiagnosis.Infrastructure.Persistence.Entity
 
 public class FaultCaseRepository(AppDbContext context) : BaseRepository<FaultCase>(context), IFaultCaseRepository
 {
-    public async Task<IEnumerable<FaultCase>> FindByOrganizationIdAsync(int organizationId, int? spraySessionId, FaultCaseStatus? status, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<FaultCase>> FindByOrganizationIdAsync(int organizationId, int? spraySessionId, FaultCaseStatus? status, int? hvofSystemId = null,
+        string? parameter = null, bool? recurring = null, CancellationToken cancellationToken = default)
     {
         var query = Context.Set<FaultCase>().Where(c => c.OrganizationId == organizationId);
         if (spraySessionId is not null) query = query.Where(c => c.SpraySessionId == spraySessionId);
         if (status is not null) query = query.Where(c => c.Status == status);
+        if (hvofSystemId is not null) query = query.Where(c => c.HvofSystemId == hvofSystemId);
+        if (!string.IsNullOrWhiteSpace(parameter)) query = query.Where(c => c.Parameter == parameter);
+        if (recurring is not null) query = query.Where(c => c.Recurring == recurring);
         return await query.OrderByDescending(c => c.EpochMillis).ToListAsync(cancellationToken);
+    }
+
+    public async Task<int> CountByHvofSystemIdAndParameterAndBandSinceAsync(int hvofSystemId, string parameter, FaultBand band, long sinceEpochMillis, CancellationToken cancellationToken = default)
+    {
+        var pending = Context.ChangeTracker.Entries<FaultCase>().Count(e => e.State == EntityState.Added && e.Entity.HvofSystemId == hvofSystemId
+            && e.Entity.Parameter == parameter && e.Entity.Band == band && e.Entity.EpochMillis >= sinceEpochMillis);
+        var saved = await Context.Set<FaultCase>().CountAsync(c => c.HvofSystemId == hvofSystemId && c.Parameter == parameter && c.Band == band && c.EpochMillis >= sinceEpochMillis, cancellationToken);
+        return pending + saved;
+    }
+
+    public async Task<IEnumerable<FaultFrequencyEntry>> FindFrequencyByOrganizationIdAsync(int organizationId, long? fromEpochMillis, long? toEpochMillis, int? hvofSystemId,
+        CancellationToken cancellationToken = default)
+    {
+        var query = Context.Set<FaultCase>().Where(c => c.OrganizationId == organizationId);
+        if (fromEpochMillis is not null) query = query.Where(c => c.EpochMillis >= fromEpochMillis);
+        if (toEpochMillis is not null) query = query.Where(c => c.EpochMillis <= toEpochMillis);
+        if (hvofSystemId is not null) query = query.Where(c => c.HvofSystemId == hvofSystemId);
+        var rows = await query.GroupBy(c => new { c.HvofSystemId, c.Parameter, c.Band })
+            .Select(g => new
+            {
+                g.Key.HvofSystemId, g.Key.Parameter, g.Key.Band,
+                Cases = g.Count(),
+                OpenCases = g.Count(c => c.Status == FaultCaseStatus.Open),
+                RecurringCases = g.Count(c => c.Recurring),
+                First = g.Min(c => c.EpochMillis),
+                Last = g.Max(c => c.EpochMillis)
+            })
+            .OrderByDescending(r => r.Cases).ThenBy(r => r.HvofSystemId).ThenBy(r => r.Parameter).ToListAsync(cancellationToken);
+        return rows.Select(r => new FaultFrequencyEntry(r.HvofSystemId, r.Parameter, r.Band, r.Cases, r.OpenCases, r.RecurringCases, r.First, r.Last)).ToList();
     }
 
     public async Task<FaultCase?> FindLatestBySpraySessionIdAndParameterAndBandAsync(int spraySessionId, string parameter, FaultBand band, CancellationToken cancellationToken = default)
