@@ -106,4 +106,15 @@
   <data name="Reporting.Forbidden" xml:space="preserve"><value>Only organization administrators and quality engineers manage report templates.</value></data>
   <data name="Reporting.DatabaseError" xml:space="preserve"><value>A database error occurred during the reporting operation.</value></data>
   <data name="Reporting.InternalServerError" xml:space="preserve"><value>An unexpected error occurred in Reporting.</value></data>
+  <data name="EquipmentError.ControllerTagNotFound" xml:space="preserve"><value>Controller tag not found</value></data>
+  <data name="EquipmentError.DuplicateTagParameter" xml:space="preserve"><value>Duplicate tag parameter</value></data>
+  <data name="EquipmentError.InvalidTagMapping" xml:space="preserve"><value>Invalid tag mapping</value></data>
+  <data name="EquipmentError.HvofSystemHasActiveSession" xml:space="preserve"><value>HVOF system has an active session</value></data>
+  <data name="EquipmentError.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>Invalid HVOF system status transition</value></data>
+  <data name="Equipment.ControllerTagNotFound" xml:space="preserve"><value>The tag {0} was not found in the controller.</value></data>
+  <data name="Equipment.DuplicateTagParameter" xml:space="preserve"><value>Another tag of the controller is already confirmed for the parameter {0}.</value></data>
+  <data name="Equipment.HvofSystemHasActiveSession" xml:space="preserve"><value>The HVOF system {0} has an active spray session; end it before changing the status.</value></data>
+  <data name="Equipment.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>The HVOF system {0} is already in the requested status.</value></data>
+  <data name="ProcessMonitoringError.HvofSystemNotActive" xml:space="preserve"><value>HVOF system not active</value></data>
+  <data name="ProcessMonitoring.HvofSystemNotActive" xml:space="preserve"><value>The HVOF system {0} is not ACTIVE; no spray session can start on it.</value></data>
 </root>

@@ -3,6 +3,7 @@ using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
 using EdgeWatchPlatform.API.Equipment.Application.Acl;
 using EdgeWatchPlatform.API.Equipment.Application.Internal.CommandServices;
+using EdgeWatchPlatform.API.Equipment.Application.Internal.OutboundServices.Acl;
 using EdgeWatchPlatform.API.Equipment.Application.Internal.QueryServices;
 using EdgeWatchPlatform.API.Equipment.Application.Services;
 using EdgeWatchPlatform.API.Equipment.Domain.Repositories;
@@ -34,6 +35,7 @@ using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Tokens.Jwt.Configuration;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Tokens.Jwt.Services;
 using EdgeWatchPlatform.API.Iam.Interfaces.Acl;
+using EdgeWatchPlatform.API.ProcessMonitoring.Application.Acl;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.CommandServices;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.Internal.CommandServices;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.Internal.OutboundServices.Acl;
@@ -41,6 +43,7 @@ using EdgeWatchPlatform.API.ProcessMonitoring.Application.Internal.QueryServices
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.QueryServices;
 using EdgeWatchPlatform.API.ProcessMonitoring.Domain.Repositories;
 using EdgeWatchPlatform.API.ProcessMonitoring.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using EdgeWatchPlatform.API.ProcessMonitoring.Interfaces.Acl;
 using EdgeWatchPlatform.API.Shared.Domain.Repositories;
 using EdgeWatchPlatform.API.Traceability.Application.Acl;
 using EdgeWatchPlatform.API.Traceability.Interfaces.Acl;
@@ -164,6 +167,7 @@ builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IRecipeCommandService, RecipeCommandService>();
 builder.Services.AddScoped<IRecipeQueryService, RecipeQueryService>();
 builder.Services.AddScoped<IEquipmentContextFacade, EquipmentContextFacade>();
+builder.Services.AddScoped<ExternalProcessMonitoringService>();
 
 // Dependency injection — Traceability
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -184,6 +188,7 @@ builder.Services.AddScoped<ExternalEquipmentService>();
 builder.Services.AddScoped<ExternalTraceabilityService>();
 builder.Services.AddScoped<ISpraySessionCommandService, SpraySessionCommandService>();
 builder.Services.AddScoped<ISpraySessionQueryService, SpraySessionQueryService>();
+builder.Services.AddScoped<IProcessMonitoringContextFacade, ProcessMonitoringContextFacade>();
 
 // Dependency injection — Fault Diagnosis
 builder.Services.AddScoped<IFaultRuleRepository, FaultRuleRepository>();

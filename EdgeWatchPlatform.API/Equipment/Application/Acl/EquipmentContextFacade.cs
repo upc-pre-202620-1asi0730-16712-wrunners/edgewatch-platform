@@ -13,6 +13,12 @@ public class EquipmentContextFacade(IHvofSystemQueryService hvofSystemQueryServi
         return system?.OrganizationId ?? 0;
     }
 
+    public async Task<string> FetchHvofSystemStatus(int hvofSystemId, CancellationToken cancellationToken = default)
+    {
+        var system = await hvofSystemQueryService.Handle(new GetHvofSystemByIdQuery(hvofSystemId), cancellationToken);
+        return system?.Status.ToUpperSnakeCase() ?? string.Empty;
+    }
+
     public async Task<int> FetchActiveRecipeId(int hvofSystemId, int recipeNumber, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeQueryService.Handle(new GetActiveRecipeByHvofSystemIdAndNumberQuery(hvofSystemId, recipeNumber), cancellationToken);

@@ -106,4 +106,15 @@
   <data name="Reporting.Forbidden" xml:space="preserve"><value>Solo los administradores y los ingenieros de calidad gestionan plantillas de reporte.</value></data>
   <data name="Reporting.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos durante la operación de reportes.</value></data>
   <data name="Reporting.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Reportes.</value></data>
+  <data name="EquipmentError.ControllerTagNotFound" xml:space="preserve"><value>Tag del controlador no encontrado</value></data>
+  <data name="EquipmentError.DuplicateTagParameter" xml:space="preserve"><value>Parámetro de tag duplicado</value></data>
+  <data name="EquipmentError.InvalidTagMapping" xml:space="preserve"><value>Mapeo de tag inválido</value></data>
+  <data name="EquipmentError.HvofSystemHasActiveSession" xml:space="preserve"><value>El sistema HVOF tiene una sesión activa</value></data>
+  <data name="EquipmentError.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>Transición de estado del sistema HVOF inválida</value></data>
+  <data name="Equipment.ControllerTagNotFound" xml:space="preserve"><value>El tag {0} no existe en el controlador.</value></data>
+  <data name="Equipment.DuplicateTagParameter" xml:space="preserve"><value>Otro tag del controlador ya está confirmado para el parámetro {0}.</value></data>
+  <data name="Equipment.HvofSystemHasActiveSession" xml:space="preserve"><value>El sistema HVOF {0} tiene una sesión de rociado activa; finalízala antes de cambiar el estado.</value></data>
+  <data name="Equipment.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>El sistema HVOF {0} ya se encuentra en el estado solicitado.</value></data>
+  <data name="ProcessMonitoringError.HvofSystemNotActive" xml:space="preserve"><value>Sistema HVOF no activo</value></data>
+  <data name="ProcessMonitoring.HvofSystemNotActive" xml:space="preserve"><value>El sistema HVOF {0} no está ACTIVE; no se puede iniciar una sesión de rociado en él.</value></data>
 </root>

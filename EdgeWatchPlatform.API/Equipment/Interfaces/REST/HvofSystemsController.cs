@@ -1,8 +1,11 @@
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Equipment.Application.Services;
+using EdgeWatchPlatform.API.Equipment.Domain.Model.Commands;
+using EdgeWatchPlatform.API.Equipment.Domain.Model.ValueObjects;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Queries;
 using EdgeWatchPlatform.API.Equipment.Interfaces.REST.Resources;
 using EdgeWatchPlatform.API.Equipment.Interfaces.REST.Transform;
+using EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using EdgeWatchPlatform.API.Shared.Interfaces.Rest.ProblemDetails;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
@@ -57,6 +60,20 @@ public class HvofSystemsController(
     public async Task<IActionResult> UpdateHvofSystem(int id, [FromBody] UpdateHvofSystemResource resource, CancellationToken cancellationToken)
     {
         var result = await commandService.Handle(UpdateCommandsFromResourceAssembler.ToCommandFromResource(id, resource), cancellationToken);
+        return EquipmentActionResultAssembler.ToActionResultFromResult(this, result, problemDetailsFactory,
+            system => Ok(HvofSystemResourceFromEntityAssembler.ToResourceFromEntity(system)), id);
+    }
+
+    /// <summary>Changes the availability of an HVOF system (ACTIVE, MAINTENANCE, OUT_OF_SERVICE). Refused while a spray session is active on it.</summary>
+    [HttpPatch("{id:int}/status")]
+    [EndpointSummary("Change the status of an HVOF system")]
+    [ProducesResponseType(typeof(HvofSystemResource), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ChangeHvofSystemStatus(int id, [FromBody] ChangeHvofSystemStatusResource resource, CancellationToken cancellationToken)
+    {
+        var result = await commandService.Handle(new ChangeHvofSystemStatusCommand(id, resource.Status.ToEnum<HvofSystemStatus>()), cancellationToken);
         return EquipmentActionResultAssembler.ToActionResultFromResult(this, result, problemDetailsFactory,
             system => Ok(HvofSystemResourceFromEntityAssembler.ToResourceFromEntity(system)), id);
     }

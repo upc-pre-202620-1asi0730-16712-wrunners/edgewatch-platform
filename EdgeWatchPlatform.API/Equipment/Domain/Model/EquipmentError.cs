@@ -16,6 +16,11 @@ public enum EquipmentError
     DuplicateRecipeNumber,
     InvalidRecipeTransition,
     InvalidRecipeParameters,
+    ControllerTagNotFound,
+    DuplicateTagParameter,
+    InvalidTagMapping,
+    HvofSystemHasActiveSession,
+    InvalidHvofSystemStatusTransition,
     OperationCancelled,
     DatabaseError,
     InternalServerError

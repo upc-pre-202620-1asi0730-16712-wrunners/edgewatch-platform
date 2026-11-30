@@ -27,6 +27,9 @@ public class SpraySessionCommandService(
         if (organizationId is null)
             return Result<SpraySession>.Failure(ProcessMonitoringErrors.HvofSystemNotFound, ProcessMonitoringError.HvofSystemNotFound);
 
+        if (!await externalEquipmentService.IsHvofSystemActive(command.HvofSystemId, cancellationToken))
+            return Result<SpraySession>.Failure(ProcessMonitoringErrors.HvofSystemNotActive, ProcessMonitoringError.HvofSystemNotActive);
+
         var recipeId = await externalEquipmentService.FetchActiveRecipeId(command.HvofSystemId, command.RecipeNumber, cancellationToken);
         if (recipeId is null)
             return Result<SpraySession>.Failure(ProcessMonitoringErrors.ActiveRecipeNotFound, ProcessMonitoringError.ActiveRecipeNotFound);

@@ -1,9 +1,11 @@
+using EdgeWatchPlatform.API.Equipment.Application.Internal.OutboundServices.Acl;
 using EdgeWatchPlatform.API.Equipment.Application.Services;
 using EdgeWatchPlatform.API.Equipment.Domain.Model;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Commands;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Entities;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Errors;
+using EdgeWatchPlatform.API.Equipment.Domain.Model.ValueObjects;
 using EdgeWatchPlatform.API.Equipment.Domain.Repositories;
 using EdgeWatchPlatform.API.Shared.Application.Model;
 using EdgeWatchPlatform.API.Shared.Domain.Repositories;
@@ -13,6 +15,7 @@ namespace EdgeWatchPlatform.API.Equipment.Application.Internal.CommandServices;
 
 public class HvofSystemCommandService(
     IHvofSystemRepository hvofSystemRepository,
+    ExternalProcessMonitoringService externalProcessMonitoringService,
     IUnitOfWork unitOfWork,
     ILogger<HvofSystemCommandService> logger) : IHvofSystemCommandService
 {
@@ -184,6 +187,85 @@ public class HvofSystemCommandService(
         {
             logger.LogError(ex, "Unexpected error adding controller {ControllerNumber} to HVOF system {HvofSystemId}", command.ControllerNumber, command.HvofSystemId);
             return Result<Controller>.Failure(EquipmentErrors.InternalServerError, EquipmentError.InternalServerError);
+        }
+    }
+
+    public async Task<Result<HvofSystem>> Handle(ChangeHvofSystemStatusCommand command, CancellationToken cancellationToken = default)
+    {
+        var hvofSystem = await hvofSystemRepository.FindByIdAsync(command.HvofSystemId, cancellationToken);
+        if (hvofSystem is null) return Result<HvofSystem>.Failure(EquipmentErrors.HvofSystemNotFound, EquipmentError.HvofSystemNotFound);
+        if (await externalProcessMonitoringService.ExistsActiveSpraySessionOnHvofSystem(command.HvofSystemId, cancellationToken))
+            return Result<HvofSystem>.Failure(EquipmentErrors.HvofSystemHasActiveSession, EquipmentError.HvofSystemHasActiveSession);
+        if (!hvofSystem.TryChangeStatus(command.Status))
+            return Result<HvofSystem>.Failure(EquipmentErrors.InvalidHvofSystemStatusTransition, EquipmentError.InvalidHvofSystemStatusTransition);
+        try
+        {
+            hvofSystemRepository.Update(hvofSystem);
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<HvofSystem>.Success(hvofSystem);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error changing the status of HVOF system {HvofSystemId}", command.HvofSystemId);
+            return Result<HvofSystem>.Failure(EquipmentErrors.InternalServerError, EquipmentError.InternalServerError);
+        }
+    }
+
+    public async Task<Result<IReadOnlyCollection<ControllerTag>>> Handle(ImportControllerTagsCommand command, CancellationToken cancellationToken = default)
+    {
+        var hvofSystem = await hvofSystemRepository.FindByIdWithCompositionAsync(command.HvofSystemId, cancellationToken);
+        if (hvofSystem is null) return Result<IReadOnlyCollection<ControllerTag>>.Failure(EquipmentErrors.HvofSystemNotFound, EquipmentError.HvofSystemNotFound);
+        var controller = hvofSystem.FindControllerById(command.ControllerId);
+        if (controller is null) return Result<IReadOnlyCollection<ControllerTag>>.Failure(EquipmentErrors.ControllerNotFound, EquipmentError.ControllerNotFound);
+        try
+        {
+            controller.ImportTags(command.Tags.Select(t => (t.TagName, (string?)t.DataType, t.Description)));
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<IReadOnlyCollection<ControllerTag>>.Success(controller.Tags);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error importing tags into controller {ControllerId}", command.ControllerId);
+            return Result<IReadOnlyCollection<ControllerTag>>.Failure(EquipmentErrors.InternalServerError, EquipmentError.InternalServerError);
+        }
+    }
+
+    public async Task<Result<ControllerTag>> Handle(ConfirmControllerTagMappingCommand command, CancellationToken cancellationToken = default)
+    {
+        var hvofSystem = await hvofSystemRepository.FindByIdWithCompositionAsync(command.HvofSystemId, cancellationToken);
+        if (hvofSystem is null) return Result<ControllerTag>.Failure(EquipmentErrors.HvofSystemNotFound, EquipmentError.HvofSystemNotFound);
+        var controller = hvofSystem.FindControllerById(command.ControllerId);
+        if (controller is null) return Result<ControllerTag>.Failure(EquipmentErrors.ControllerNotFound, EquipmentError.ControllerNotFound);
+        var tag = controller.FindTagById(command.TagId);
+        if (tag is null) return Result<ControllerTag>.Failure(EquipmentErrors.ControllerTagNotFound, EquipmentError.ControllerTagNotFound);
+
+        if (command.Role is TagRole.AnalogReading or TagRole.FaultIndicator)
+        {
+            if (command.SubsystemId is null)
+                return Result<ControllerTag>.Failure(EquipmentErrors.InvalidTagMapping("A subsystem is required for analog readings and fault indicators."), EquipmentError.InvalidTagMapping);
+            var subsystem = hvofSystem.FindSubsystemById(command.SubsystemId.Value);
+            if (subsystem is null) return Result<ControllerTag>.Failure(EquipmentErrors.SubsystemNotFound, EquipmentError.SubsystemNotFound);
+            if (command.Role == TagRole.AnalogReading)
+            {
+                if (string.IsNullOrWhiteSpace(command.Parameter))
+                    return Result<ControllerTag>.Failure(EquipmentErrors.InvalidTagMapping("A parameter is required for analog readings."), EquipmentError.InvalidTagMapping);
+                if (!subsystem.MeasuresParameter(command.Parameter))
+                    return Result<ControllerTag>.Failure(EquipmentErrors.InvalidTagMapping($"The subsystem {subsystem.Alias} does not measure the parameter {command.Parameter}."), EquipmentError.InvalidTagMapping);
+                if (controller.HasOtherTagConfirmedForParameter(command.TagId, command.Parameter))
+                    return Result<ControllerTag>.Failure(EquipmentErrors.DuplicateTagParameter, EquipmentError.DuplicateTagParameter);
+            }
+        }
+
+        try
+        {
+            tag.ConfirmMapping(command.Role, command.SubsystemId, command.Parameter);
+            await unitOfWork.CompleteAsync(cancellationToken);
+            return Result<ControllerTag>.Success(tag);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error confirming the mapping of tag {TagId}", command.TagId);
+            return Result<ControllerTag>.Failure(EquipmentErrors.InternalServerError, EquipmentError.InternalServerError);
         }
     }
 }

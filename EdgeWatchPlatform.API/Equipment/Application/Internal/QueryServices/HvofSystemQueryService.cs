@@ -19,4 +19,10 @@ public class HvofSystemQueryService(IHvofSystemRepository hvofSystemRepository) 
 
     public async Task<IEnumerable<Controller>?> Handle(GetAllControllersByHvofSystemIdQuery query, CancellationToken cancellationToken = default) =>
         (await hvofSystemRepository.FindByIdWithCompositionAsync(query.HvofSystemId, cancellationToken))?.Controllers;
+
+    public async Task<IEnumerable<ControllerTag>?> Handle(GetAllTagsByControllerIdQuery query, CancellationToken cancellationToken = default)
+    {
+        var system = await hvofSystemRepository.FindByIdWithCompositionAsync(query.HvofSystemId, cancellationToken);
+        return system?.FindControllerById(query.ControllerId)?.Tags;
+    }
 }
