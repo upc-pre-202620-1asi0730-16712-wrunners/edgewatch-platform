@@ -20,10 +20,10 @@ public interface ITraceabilityContextFacade
 
     /// <summary>Field returns visible to the organization (as supplier or as linked asset owner) returned within the period, with the component data needed to group them.</summary>
     Task<IReadOnlyCollection<FieldReturnSnapshot>> FetchFieldReturnsVisibleToOrganization(int organizationId, DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default);
+}
 
 /// <summary>Recuperation data shared with other bounded contexts (primitives only).</summary>
 public record RecuperationSnapshot(int Id, int SupplierOrganizationId, int ComponentId, string WorkOrderNumber, string Status, IReadOnlyCollection<int> LinkedSessionIds);
 
 /// <summary>Field return data shared with other bounded contexts (primitives only).</summary>
 public record FieldReturnSnapshot(int Id, int ComponentId, int SupplierOrganizationId, string MachineModel, string ComponentType, string Outcome, int ServiceLifeHours, DateOnly ReturnedAt);
-}
