@@ -27,16 +27,28 @@ public class FaultCasesController(
     IFaultCaseQueryService queryService,
     ProblemDetailsFactory problemDetailsFactory) : ControllerBase
 {
-    /// <summary>Lists the cases of the organization, optionally filtered by session and status (open, acknowledged, resolved).</summary>
+    /// <summary>Lists the cases of the organization filtered by session, status (open, acknowledged, resolved), HVOF system, parameter and recurrence (US30).</summary>
     [HttpGet]
     [EndpointSummary("Get the fault cases of the organization")]
     [ProducesResponseType(typeof(IEnumerable<FaultCaseResource>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAllFaultCases([FromQuery] int? spraySessionId, [FromQuery] string? status, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllFaultCases([FromQuery] int? spraySessionId, [FromQuery] string? status, [FromQuery] int? hvofSystemId,
+        [FromQuery] string? parameter, [FromQuery] bool? recurring, CancellationToken cancellationToken)
     {
         var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
         FaultCaseStatus? statusFilter = status is not null && status.IsValidEnum<FaultCaseStatus>() ? status.ToEnum<FaultCaseStatus>() : null;
-        var cases = await queryService.Handle(new GetAllFaultCasesByOrganizationIdQuery(organizationId, spraySessionId, statusFilter), cancellationToken);
+        var cases = await queryService.Handle(new GetAllFaultCasesByOrganizationIdQuery(organizationId, spraySessionId, statusFilter, hvofSystemId, parameter, recurring), cancellationToken);
         return Ok(cases.Select(FaultCaseResourceFromEntityAssembler.ToResourceFromEntity));
+    }
+
+    /// <summary>Fault frequency by HVOF system, parameter and band within a period (epoch milliseconds, both optional), most frequent first (US38).</summary>
+    [HttpGet("frequency")]
+    [EndpointSummary("Get the fault frequency of the organization")]
+    [ProducesResponseType(typeof(IEnumerable<FaultFrequencyResource>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetFaultFrequency([FromQuery] long? from, [FromQuery] long? to, [FromQuery] int? hvofSystemId, CancellationToken cancellationToken)
+    {
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
+        var entries = await queryService.Handle(new GetFaultFrequencyByOrganizationIdQuery(organizationId, from, to, hvofSystemId), cancellationToken);
+        return Ok(entries.Select(FaultFrequencyResourceFromEntryAssembler.ToResourceFromEntry));
     }
 
     /// <summary>Gets a case by id. Cases of other organizations are reported as not found.</summary>

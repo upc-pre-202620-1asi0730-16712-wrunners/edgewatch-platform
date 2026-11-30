@@ -11,6 +11,8 @@ public interface ISpraySessionQueryService
     Task<IEnumerable<SpraySession>> Handle(GetAllSpraySessionsByRecuperationIdQuery query, CancellationToken cancellationToken = default);
     Task<IEnumerable<ProcessReading>> Handle(GetAllReadingsBySpraySessionIdQuery query, CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<SpraySession>> Handle(GetAllSpraySessionsByHvofSystemIdQuery query, CancellationToken cancellationToken = default);
+
     /// <summary>True when the HVOF system has an ACTIVE session.</summary>
     Task<bool> Handle(ExistsActiveSpraySessionByHvofSystemIdQuery query, CancellationToken cancellationToken = default);
 

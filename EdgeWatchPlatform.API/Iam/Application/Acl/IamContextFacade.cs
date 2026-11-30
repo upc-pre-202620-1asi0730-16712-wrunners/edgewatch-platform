@@ -21,6 +21,12 @@ public class IamContextFacade(IUserQueryService userQueryService, IOrganizationQ
         return organization?.OrganizationType.ToUpperSnakeCase() ?? string.Empty;
     }
 
+    public async Task<string> FetchOrganizationNameByOrganizationId(int organizationId, CancellationToken cancellationToken = default)
+    {
+        var organization = await organizationQueryService.Handle(new GetOrganizationByIdQuery(organizationId), cancellationToken);
+        return organization?.Name ?? string.Empty;
+    }
+
     public async Task<bool> ExistsOrganizationById(int organizationId, CancellationToken cancellationToken = default) =>
         await organizationQueryService.Handle(new GetOrganizationByIdQuery(organizationId), cancellationToken) is not null;
 

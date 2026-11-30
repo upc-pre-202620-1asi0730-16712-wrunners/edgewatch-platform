@@ -149,4 +149,14 @@
   <data name="Notifications.NewsletterSubscriptionRejected" xml:space="preserve"><value>Mailchimp rechazó el correo {0}.</value></data>
   <data name="Notifications.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de notificaciones.</value></data>
   <data name="Notifications.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Notifications.</value></data>
+  <data name="ReportingError.RecuperationNotFound" xml:space="preserve"><value>Recuperación no encontrada</value></data>
+  <data name="ReportingError.RecuperationNotCompleted" xml:space="preserve"><value>Recuperación no completada</value></data>
+  <data name="ReportingError.SessionsWithDeviations" xml:space="preserve"><value>Sesiones con desviaciones</value></data>
+  <data name="ReportingError.NoCertificateTemplate" xml:space="preserve"><value>Sin plantilla de certificado</value></data>
+  <data name="ReportingError.ComponentNotFound" xml:space="preserve"><value>Componente no encontrado</value></data>
+  <data name="Reporting.RecuperationNotFound" xml:space="preserve"><value>La recuperación {0} no existe.</value></data>
+  <data name="Reporting.RecuperationNotCompleted" xml:space="preserve"><value>La recuperación {0} debe estar COMPLETED o DELIVERED para emitir su certificado.</value></data>
+  <data name="Reporting.SessionsWithDeviations" xml:space="preserve"><value>La recuperación {0} tiene sesiones aún activas o con lecturas de shutdown; no se puede emitir el certificado.</value></data>
+  <data name="Reporting.NoCertificateTemplate" xml:space="preserve"><value>La organización no tiene una plantilla QUALITY_CERTIFICATE activa.</value></data>
+  <data name="Reporting.ComponentNotFound" xml:space="preserve"><value>El componente {0} no existe.</value></data>
 </root>

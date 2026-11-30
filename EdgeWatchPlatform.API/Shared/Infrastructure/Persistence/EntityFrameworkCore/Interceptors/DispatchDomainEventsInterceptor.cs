@@ -30,14 +30,20 @@ public sealed class DispatchDomainEventsInterceptor(IMediator mediator) : SaveCh
     {
         if (context is null) return;
 
-        var aggregateRoots = context.ChangeTracker
-            .Entries<IAggregateRoot>()
-            .Where(e => e.Entity.DomainEvents.Count != 0)
-            .Select(e => e.Entity)
-            .ToList();
+        // Handlers may add aggregates that raise events of their own (a fault case opened from a reading, an alert raised from a fault case),
+        // so the change tracker is scanned again until no aggregate has pending events.
+        for (var round = 0; round < 8; round++)
+        {
+            var aggregateRoots = context.ChangeTracker
+                .Entries<IAggregateRoot>()
+                .Where(e => e.Entity.DomainEvents.Count != 0)
+                .Select(e => e.Entity)
+                .ToList();
+            if (aggregateRoots.Count == 0) return;
 
-        var domainEvents = aggregateRoots.SelectMany(e => e.DomainEvents).ToList();
-        foreach (var aggregateRoot in aggregateRoots) aggregateRoot.ClearDomainEvents();
-        foreach (var domainEvent in domainEvents) await mediator.PublishAsync(domainEvent, cancellationToken);
+            var domainEvents = aggregateRoots.SelectMany(e => e.DomainEvents).ToList();
+            foreach (var aggregateRoot in aggregateRoots) aggregateRoot.ClearDomainEvents();
+            foreach (var domainEvent in domainEvents) await mediator.PublishAsync(domainEvent, cancellationToken);
+        }
     }
 }
