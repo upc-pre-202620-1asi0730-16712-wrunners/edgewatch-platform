@@ -15,4 +15,7 @@ public class CustomerQueryService(ICustomerRepository customerRepository) : ICus
 
     public async Task<IEnumerable<Customer>> Handle(GetAllCustomersBySupplierOrganizationIdQuery query, CancellationToken cancellationToken = default) =>
         await customerRepository.FindBySupplierOrganizationIdAsync(query.SupplierOrganizationId, cancellationToken);
+
+    public async Task<IEnumerable<Customer>> Handle(GetAllCustomersByLinkedAssetOwnerOrganizationIdQuery query, CancellationToken cancellationToken = default) =>
+        await customerRepository.FindByLinkedAssetOwnerOrganizationIdAsync(query.AssetOwnerOrganizationId, cancellationToken);
 }

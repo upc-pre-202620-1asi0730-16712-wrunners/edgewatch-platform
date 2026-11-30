@@ -33,6 +33,35 @@ public static class TraceabilityModelConfiguration
         component.HasIndex(c => new { c.CustomerId, c.SerialNumber }).IsUnique();
         component.HasOne<Customer>().WithMany().HasForeignKey(c => c.CustomerId).OnDelete(DeleteBehavior.Restrict);
 
+        var fieldReturn = builder.Entity<FieldReturn>();
+        fieldReturn.HasKey(f => f.Id);
+        fieldReturn.Property(f => f.Id).IsRequired().ValueGeneratedOnAdd();
+        fieldReturn.Property(f => f.ComponentId).IsRequired();
+        fieldReturn.Property(f => f.CustomerId).IsRequired();
+        fieldReturn.Property(f => f.SupplierOrganizationId).IsRequired();
+        fieldReturn.Property(f => f.OriginRecuperationId).IsRequired();
+        fieldReturn.Property(f => f.RegisteredByUserId).IsRequired();
+        fieldReturn.Property(f => f.RegisteredByOrganizationId).IsRequired();
+        fieldReturn.Property(f => f.HourmeterAtDelivery).IsRequired();
+        fieldReturn.Property(f => f.HourmeterAtReturn).IsRequired();
+        fieldReturn.Property(f => f.ReturnedAt).HasConversion(d => d.ToDateTime(TimeOnly.MinValue), d => DateOnly.FromDateTime(d)).HasColumnType("date").IsRequired();
+        fieldReturn.Property(f => f.Reason).HasMaxLength(300).IsRequired();
+        fieldReturn.Property(f => f.PcrTargetHours).IsRequired();
+        fieldReturn.Property(f => f.ServiceLifeHours).IsRequired();
+        fieldReturn.Property(f => f.Outcome).HasUpperSnakeCaseConversion().IsRequired();
+        fieldReturn.HasIndex(f => new { f.ComponentId, f.ReturnedAt });
+        fieldReturn.HasIndex(f => new { f.SupplierOrganizationId, f.ReturnedAt });
+        fieldReturn.HasOne<RecoveredComponent>().WithMany().HasForeignKey(f => f.ComponentId).OnDelete(DeleteBehavior.Restrict);
+        fieldReturn.OwnsMany(f => f.OriginSessions, session =>
+        {
+            session.ToTable("field_return_origin_sessions");
+            session.WithOwner().HasForeignKey("FieldReturnId");
+            session.Property<int>("Id").ValueGeneratedOnAdd();
+            session.HasKey("Id");
+            session.Property(s => s.SessionId).IsRequired();
+        });
+        fieldReturn.Navigation(f => f.OriginSessions).UsePropertyAccessMode(PropertyAccessMode.Field);
+
         var recuperation = builder.Entity<Recuperation>();
         recuperation.HasKey(r => r.Id);
         recuperation.Property(r => r.Id).IsRequired().ValueGeneratedOnAdd();

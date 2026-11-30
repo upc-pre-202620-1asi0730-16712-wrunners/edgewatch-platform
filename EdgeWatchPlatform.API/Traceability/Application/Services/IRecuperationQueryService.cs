@@ -9,4 +9,5 @@ public interface IRecuperationQueryService
     Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsQuery query, CancellationToken cancellationToken = default);
     Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsBySupplierOrganizationIdQuery query, CancellationToken cancellationToken = default);
     Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsByCustomerIdQuery query, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsByComponentIdQuery query, CancellationToken cancellationToken = default);
 }

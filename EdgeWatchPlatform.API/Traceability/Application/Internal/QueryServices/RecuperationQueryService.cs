@@ -18,4 +18,7 @@ public class RecuperationQueryService(IRecuperationRepository recuperationReposi
 
     public async Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsByCustomerIdQuery query, CancellationToken cancellationToken = default) =>
         await recuperationRepository.FindByCustomerIdAsync(query.CustomerId, cancellationToken);
+
+    public async Task<IEnumerable<Recuperation>> Handle(GetAllRecuperationsByComponentIdQuery query, CancellationToken cancellationToken = default) =>
+        await recuperationRepository.FindByComponentIdAsync(query.ComponentId, cancellationToken);
 }

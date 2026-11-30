@@ -139,4 +139,10 @@
   <data name="InvalidPlanId" xml:space="preserve"><value>The plan id must be a positive integer.</value></data>
   <data name="RequiredSeverity" xml:space="preserve"><value>The severity is required.</value></data>
   <data name="InvalidAlertSeverity" xml:space="preserve"><value>The severity must be WARNING or CRITICAL.</value></data>
+  <data name="ForbiddenTitle" xml:space="preserve"><value>Forbidden</value></data>
+  <data name="RequiredReturnedAt" xml:space="preserve"><value>The return date is required.</value></data>
+  <data name="RequiredReason" xml:space="preserve"><value>The reason is required.</value></data>
+  <data name="ComponentNotDelivered" xml:space="preserve"><value>The component has no delivered recuperation to return from; it must be IN_SERVICE.</value></data>
+  <data name="HourmeterBelowDelivery" xml:space="preserve"><value>The hourmeter at return cannot be lower than the hourmeter at entry of the recuperation that delivered the component.</value></data>
+  <data name="ComponentForbidden" xml:space="preserve"><value>Only the supplier of the component or the asset owner linked to its customer can access it.</value></data>
 </root>

@@ -54,4 +54,5 @@ public partial class RecoveredComponent
 
     public void MarkInRecuperation() => Status = ComponentStatus.InRecuperation;
     public void MarkInService() => Status = ComponentStatus.InService;
+    public void MarkReturned() => Status = ComponentStatus.Returned;
 }
