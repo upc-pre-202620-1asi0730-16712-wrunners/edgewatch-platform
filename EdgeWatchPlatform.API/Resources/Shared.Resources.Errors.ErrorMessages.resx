@@ -117,4 +117,21 @@
   <data name="Equipment.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>The HVOF system {0} is already in the requested status.</value></data>
   <data name="ProcessMonitoringError.HvofSystemNotActive" xml:space="preserve"><value>HVOF system not active</value></data>
   <data name="ProcessMonitoring.HvofSystemNotActive" xml:space="preserve"><value>The HVOF system {0} is not ACTIVE; no spray session can start on it.</value></data>
+  <data name="BillingError.PlanNotFound" xml:space="preserve"><value>Plan not found</value></data>
+  <data name="BillingError.SubscriptionNotFound" xml:space="preserve"><value>Subscription not found</value></data>
+  <data name="BillingError.OrganizationNotFound" xml:space="preserve"><value>Organization not found</value></data>
+  <data name="BillingError.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>Plan not available for the organization</value></data>
+  <data name="BillingError.PlanAlreadyActive" xml:space="preserve"><value>Plan already active</value></data>
+  <data name="BillingError.Forbidden" xml:space="preserve"><value>Forbidden</value></data>
+  <data name="BillingError.OperationCancelled" xml:space="preserve"><value>Billing operation cancelled</value></data>
+  <data name="BillingError.DatabaseError" xml:space="preserve"><value>Billing database error</value></data>
+  <data name="BillingError.InternalServerError" xml:space="preserve"><value>Unexpected billing error</value></data>
+  <data name="Billing.PlanNotFound" xml:space="preserve"><value>The plan {0} was not found.</value></data>
+  <data name="Billing.SubscriptionNotFound" xml:space="preserve"><value>The subscription {0} was not found.</value></data>
+  <data name="Billing.OrganizationNotFound" xml:space="preserve"><value>The organization {0} was not found.</value></data>
+  <data name="Billing.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>The plan {0} is not available for the type of the organization.</value></data>
+  <data name="Billing.PlanAlreadyActive" xml:space="preserve"><value>The organization already has an active subscription to the plan {0}.</value></data>
+  <data name="Billing.Forbidden" xml:space="preserve"><value>Only organization administrators manage the subscription.</value></data>
+  <data name="Billing.DatabaseError" xml:space="preserve"><value>A database error occurred during the billing operation.</value></data>
+  <data name="Billing.InternalServerError" xml:space="preserve"><value>An unexpected error occurred in Billing.</value></data>
 </root>
