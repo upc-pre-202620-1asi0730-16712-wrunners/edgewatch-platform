@@ -2,6 +2,7 @@ using EdgeWatchPlatform.API.Billing.Infrastructure.Persistence.EntityFrameworkCo
 using EdgeWatchPlatform.API.Equipment.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.FaultDiagnosis.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.Reporting.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
+using EdgeWatchPlatform.API.Notifications.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.ProcessMonitoring.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
@@ -32,6 +33,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
         builder.ApplyProcessMonitoringConfiguration();
         builder.ApplyFaultDiagnosisConfiguration();
         builder.ApplyReportingConfiguration();
+        builder.ApplyNotificationsConfiguration();
 
         builder.UseSnakeCaseNamingConvention();
     }

@@ -137,4 +137,6 @@
   <data name="InvalidSubsystemId" xml:space="preserve"><value>The subsystem id must be a positive integer.</value></data>
   <data name="InvalidParameterName" xml:space="preserve"><value>The parameter must be snake_case (e.g. fuel_gas_flow).</value></data>
   <data name="InvalidPlanId" xml:space="preserve"><value>The plan id must be a positive integer.</value></data>
+  <data name="RequiredSeverity" xml:space="preserve"><value>The severity is required.</value></data>
+  <data name="InvalidAlertSeverity" xml:space="preserve"><value>The severity must be WARNING or CRITICAL.</value></data>
 </root>
