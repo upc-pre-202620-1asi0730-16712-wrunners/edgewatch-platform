@@ -14,4 +14,7 @@ public class CustomerRepository(AppDbContext context) : BaseRepository<Customer>
 
     public async Task<bool> ExistsBySupplierOrganizationIdAndRucAsync(int supplierOrganizationId, Ruc ruc, CancellationToken cancellationToken = default) =>
         await Context.Set<Customer>().AnyAsync(c => c.SupplierOrganizationId == supplierOrganizationId && c.Ruc == ruc, cancellationToken);
+
+    public async Task<IEnumerable<Customer>> FindByLinkedAssetOwnerOrganizationIdAsync(int assetOwnerOrganizationId, CancellationToken cancellationToken = default) =>
+        await Context.Set<Customer>().Where(c => c.LinkedAssetOwnerOrganizationId == assetOwnerOrganizationId).OrderBy(c => c.LegalName).ToListAsync(cancellationToken);
 }

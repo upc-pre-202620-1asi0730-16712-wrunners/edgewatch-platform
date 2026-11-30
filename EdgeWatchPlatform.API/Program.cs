@@ -222,6 +222,10 @@ builder.Services.AddScoped<IRecoveredComponentQueryService, RecoveredComponentQu
 builder.Services.AddScoped<IRecuperationRepository, RecuperationRepository>();
 builder.Services.AddScoped<IRecuperationCommandService, RecuperationCommandService>();
 builder.Services.AddScoped<IRecuperationQueryService, RecuperationQueryService>();
+builder.Services.AddScoped<IFieldReturnRepository, FieldReturnRepository>();
+builder.Services.AddScoped<IFieldReturnCommandService, FieldReturnCommandService>();
+builder.Services.AddScoped<IFieldReturnQueryService, FieldReturnQueryService>();
+builder.Services.AddScoped<EdgeWatchPlatform.API.Traceability.Application.Internal.OutboundServices.Acl.ExternalIamService>();
 builder.Services.AddScoped<ITraceabilityContextFacade, TraceabilityContextFacade>();
 
 // Dependency injection — Process Monitoring

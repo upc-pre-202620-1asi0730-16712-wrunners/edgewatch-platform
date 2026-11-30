@@ -15,4 +15,10 @@ public class RecoveredComponentQueryService(IRecoveredComponentRepository compon
 
     public async Task<IEnumerable<RecoveredComponent>> Handle(GetAllComponentsByCustomerIdQuery query, CancellationToken cancellationToken = default) =>
         await componentRepository.FindByCustomerIdAsync(query.CustomerId, cancellationToken);
+
+    public async Task<IEnumerable<RecoveredComponent>> Handle(GetAllComponentsBySupplierOrganizationIdQuery query, CancellationToken cancellationToken = default) =>
+        await componentRepository.FindBySupplierOrganizationIdAsync(query.SupplierOrganizationId, cancellationToken);
+
+    public async Task<IEnumerable<RecoveredComponent>> Handle(GetAllComponentsByAssetOwnerOrganizationIdQuery query, CancellationToken cancellationToken = default) =>
+        await componentRepository.FindByLinkedAssetOwnerOrganizationIdAsync(query.AssetOwnerOrganizationId, cancellationToken);
 }
