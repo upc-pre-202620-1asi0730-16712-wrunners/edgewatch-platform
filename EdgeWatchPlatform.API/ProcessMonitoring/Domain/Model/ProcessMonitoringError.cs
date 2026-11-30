@@ -6,6 +6,7 @@ public enum ProcessMonitoringError
     None,
     SpraySessionNotFound,
     HvofSystemNotFound,
+    HvofSystemNotActive,
     ActiveRecipeNotFound,
     RecuperationNotFound,
     RecuperationOfAnotherOrganization,

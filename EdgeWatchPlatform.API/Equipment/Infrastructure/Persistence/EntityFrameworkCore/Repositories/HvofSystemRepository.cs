@@ -18,6 +18,6 @@ public class HvofSystemRepository(AppDbContext context) : BaseRepository<HvofSys
     public async Task<HvofSystem?> FindByIdWithCompositionAsync(int id, CancellationToken cancellationToken = default) =>
         await Context.Set<HvofSystem>()
             .Include(s => s.Subsystems).ThenInclude(sub => sub.Parts)
-            .Include(s => s.Controllers)
+            .Include(s => s.Controllers).ThenInclude(c => c.Tags)
             .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 }

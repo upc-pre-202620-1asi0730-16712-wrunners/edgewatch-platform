@@ -130,4 +130,10 @@
   <data name="InvalidSubjectType" xml:space="preserve"><value>El tipo de sujeto debe ser SPRAY_SESSION o RECUPERATION.</value></data>
   <data name="InvalidSubjectId" xml:space="preserve"><value>El id del sujeto es inválido.</value></data>
   <data name="RequiredFileName" xml:space="preserve"><value>El nombre del archivo es obligatorio.</value></data>
+  <data name="RequiredTagName" xml:space="preserve"><value>El nombre del tag es obligatorio.</value></data>
+  <data name="RequiredTags" xml:space="preserve"><value>Se requiere al menos un tag.</value></data>
+  <data name="RequiredTagRole" xml:space="preserve"><value>El rol del tag es obligatorio.</value></data>
+  <data name="InvalidTagRole" xml:space="preserve"><value>El rol debe ser ANALOG_READING, FAULT_INDICATOR, RECIPE_NUMBER, SPRAY_ACTIVE o IGNORED.</value></data>
+  <data name="InvalidSubsystemId" xml:space="preserve"><value>El id del subsistema debe ser un entero positivo.</value></data>
+  <data name="InvalidParameterName" xml:space="preserve"><value>El parámetro debe estar en snake_case (p. ej. fuel_gas_flow).</value></data>
 </root>

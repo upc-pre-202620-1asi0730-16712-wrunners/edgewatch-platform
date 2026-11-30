@@ -12,6 +12,9 @@ public class ExternalEquipmentService(IEquipmentContextFacade equipmentContextFa
         return organizationId == 0 ? null : organizationId;
     }
 
+    public async Task<bool> IsHvofSystemActive(int hvofSystemId, CancellationToken cancellationToken = default) =>
+        await equipmentContextFacade.FetchHvofSystemStatus(hvofSystemId, cancellationToken) == "ACTIVE";
+
     public async Task<int?> FetchActiveRecipeId(int hvofSystemId, int recipeNumber, CancellationToken cancellationToken = default)
     {
         var recipeId = await equipmentContextFacade.FetchActiveRecipeId(hvofSystemId, recipeNumber, cancellationToken);

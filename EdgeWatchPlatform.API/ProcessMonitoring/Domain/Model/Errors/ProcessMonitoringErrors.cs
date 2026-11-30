@@ -10,6 +10,9 @@ public static class ProcessMonitoringErrors
     public static readonly Error HvofSystemNotFound =
         Error.NotFound("ProcessMonitoring.HvofSystemNotFound", "The HVOF system {0} was not found.");
 
+    public static readonly Error HvofSystemNotActive =
+        Error.Failure("ProcessMonitoring.HvofSystemNotActive", "The HVOF system {0} is not ACTIVE; no spray session can start on it.");
+
     public static readonly Error ActiveRecipeNotFound =
         Error.Failure("ProcessMonitoring.ActiveRecipeNotFound", "The HVOF system has no active recipe with number {0}.");
 
