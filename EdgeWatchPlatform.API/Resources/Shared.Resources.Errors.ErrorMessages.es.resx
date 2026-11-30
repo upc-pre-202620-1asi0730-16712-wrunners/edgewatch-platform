@@ -134,4 +134,19 @@
   <data name="Billing.Forbidden" xml:space="preserve"><value>Solo los administradores de la organización gestionan la suscripción.</value></data>
   <data name="Billing.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de facturación.</value></data>
   <data name="Billing.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Billing.</value></data>
+  <data name="NotificationsError.AlertNotFound" xml:space="preserve"><value>Alerta no encontrada</value></data>
+  <data name="NotificationsError.AlertAlreadyAttended" xml:space="preserve"><value>Alerta ya atendida</value></data>
+  <data name="NotificationsError.DuplicateNewsletterSubscription" xml:space="preserve"><value>Suscripción al newsletter duplicada</value></data>
+  <data name="NotificationsError.NewsletterServiceUnavailable" xml:space="preserve"><value>Servicio de newsletter no disponible</value></data>
+  <data name="NotificationsError.NewsletterSubscriptionRejected" xml:space="preserve"><value>Suscripción al newsletter rechazada</value></data>
+  <data name="NotificationsError.OperationCancelled" xml:space="preserve"><value>Operación de notificaciones cancelada</value></data>
+  <data name="NotificationsError.DatabaseError" xml:space="preserve"><value>Error de base de datos de notificaciones</value></data>
+  <data name="NotificationsError.InternalServerError" xml:space="preserve"><value>Error inesperado de notificaciones</value></data>
+  <data name="Notifications.AlertNotFound" xml:space="preserve"><value>La alerta {0} no existe.</value></data>
+  <data name="Notifications.AlertAlreadyAttended" xml:space="preserve"><value>La alerta {0} ya fue atendida.</value></data>
+  <data name="Notifications.DuplicateNewsletterSubscription" xml:space="preserve"><value>El correo {0} ya está suscrito al newsletter.</value></data>
+  <data name="Notifications.NewsletterServiceUnavailable" xml:space="preserve"><value>Mailchimp no está configurado o no respondió; inténtalo más tarde.</value></data>
+  <data name="Notifications.NewsletterSubscriptionRejected" xml:space="preserve"><value>Mailchimp rechazó el correo {0}.</value></data>
+  <data name="Notifications.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de notificaciones.</value></data>
+  <data name="Notifications.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Notifications.</value></data>
 </root>

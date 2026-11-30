@@ -45,6 +45,15 @@ using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Extensions;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Tokens.Jwt.Configuration;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Tokens.Jwt.Services;
 using EdgeWatchPlatform.API.Iam.Interfaces.Acl;
+using EdgeWatchPlatform.API.Notifications.Application.CommandServices;
+using EdgeWatchPlatform.API.Notifications.Application.Internal.CommandServices;
+using EdgeWatchPlatform.API.Notifications.Application.Internal.QueryServices;
+using EdgeWatchPlatform.API.Notifications.Application.OutboundServices;
+using EdgeWatchPlatform.API.Notifications.Application.QueryServices;
+using EdgeWatchPlatform.API.Notifications.Domain.Repositories;
+using EdgeWatchPlatform.API.Notifications.Infrastructure.Mailchimp.Configuration;
+using EdgeWatchPlatform.API.Notifications.Infrastructure.Mailchimp.Services;
+using EdgeWatchPlatform.API.Notifications.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.Acl;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.CommandServices;
 using EdgeWatchPlatform.API.ProcessMonitoring.Application.Internal.CommandServices;
@@ -168,6 +177,20 @@ builder.Services.AddScoped<IOrganizationQueryService, OrganizationQueryService>(
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IHashingService, HashingService>();
 builder.Services.AddScoped<IIamContextFacade, IamContextFacade>();
+
+// Dependency injection — Notifications
+builder.Services.Configure<MailchimpSettings>(builder.Configuration.GetSection("Mailchimp"));
+builder.Services.AddHttpClient<IAlertEmailService, MailchimpTransactionalEmailService>(client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddHttpClient<INewsletterAudienceService, MailchimpAudienceService>(client => client.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+builder.Services.AddScoped<INotificationPreferenceRepository, NotificationPreferenceRepository>();
+builder.Services.AddScoped<INewsletterSubscriptionRepository, NewsletterSubscriptionRepository>();
+builder.Services.AddScoped<EdgeWatchPlatform.API.Notifications.Application.Internal.OutboundServices.Acl.ExternalIamService>();
+builder.Services.AddScoped<IAlertCommandService, AlertCommandService>();
+builder.Services.AddScoped<IAlertQueryService, AlertQueryService>();
+builder.Services.AddScoped<INotificationPreferenceCommandService, NotificationPreferenceCommandService>();
+builder.Services.AddScoped<INotificationPreferenceQueryService, NotificationPreferenceQueryService>();
+builder.Services.AddScoped<INewsletterSubscriptionCommandService, NewsletterSubscriptionCommandService>();
 
 // Dependency injection — Billing
 builder.Services.AddScoped<IPlanRepository, PlanRepository>();

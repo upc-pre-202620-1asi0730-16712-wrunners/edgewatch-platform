@@ -10,4 +10,8 @@ public interface IIamContextFacade
     Task<string> FetchOrganizationTypeByOrganizationId(int organizationId, CancellationToken cancellationToken = default);
 
     Task<bool> ExistsOrganizationById(int organizationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Active users of an organization holding the role (ROLE_* name): id, e-mail and full name. Used by Notifications to address alerts.</summary>
+    Task<IReadOnlyCollection<(int UserId, string Email, string FullName)>> FetchUsersByOrganizationIdAndRole(int organizationId, string roleName,
+        CancellationToken cancellationToken = default);
 }
