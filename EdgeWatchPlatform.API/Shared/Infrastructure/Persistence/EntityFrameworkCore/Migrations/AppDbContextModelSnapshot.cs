@@ -19,6 +19,111 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                 .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("EdgeWatchPlatform.API.Billing.Domain.Model.Aggregates.Plan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("MaxMonitoredSystems")
+                        .HasColumnType("int")
+                        .HasColumnName("max_monitored_systems");
+
+                    b.Property<int>("MaxTrackedComponents")
+                        .HasColumnType("int")
+                        .HasColumnName("max_tracked_components");
+
+                    b.Property<decimal>("MonthlyPriceAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)")
+                        .HasColumnName("monthly_price_amount");
+
+                    b.Property<string>("MonthlyPriceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)")
+                        .HasColumnName("monthly_price_currency");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PlanType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("plan_type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_plans");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_plans_name");
+
+                    b.ToTable("plans");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Billing.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int")
+                        .HasColumnName("organization_id");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("int")
+                        .HasColumnName("plan_id");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_subscriptions");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("i_x_subscriptions_plan_id");
+
+                    b.HasIndex("OrganizationId", "Status")
+                        .HasDatabaseName("i_x_subscriptions_organization_id_status");
+
+                    b.ToTable("subscriptions");
+                });
+
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates.HvofSystem", b =>
                 {
                     b.Property<int>("Id")
@@ -212,6 +317,75 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                     b.ToTable("controllers");
                 });
 
+            modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.ControllerTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<int>("ControllerId")
+                        .HasColumnType("int")
+                        .HasColumnName("controller_id");
+
+                    b.Property<string>("DataType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("data_type");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("MappingStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("mapping_status");
+
+                    b.Property<string>("Parameter")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("parameter");
+
+                    b.Property<string>("ProposedSubsystemType")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("proposed_subsystem_type");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("role");
+
+                    b.Property<int?>("SubsystemId")
+                        .HasColumnType("int")
+                        .HasColumnName("subsystem_id");
+
+                    b.Property<string>("TagName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("tag_name");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_controller_tags");
+
+                    b.HasIndex("ControllerId", "TagName")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_controller_tags_controller_id_tag_name");
+
+                    b.ToTable("controller_tags", (string)null);
+                });
+
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.HvofPart", b =>
                 {
                     b.Property<int>("Id")
@@ -397,6 +571,12 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                         .HasColumnType("int")
                         .HasColumnName("hvof_system_id");
 
+                    b.Property<int>("OccurrencesInPeriod")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("occurrences_in_period");
+
                     b.Property<int>("OrganizationId")
                         .HasColumnType("int")
                         .HasColumnName("organization_id");
@@ -418,6 +598,18 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                         .HasMaxLength(300)
                         .HasColumnType("varchar(300)")
                         .HasColumnName("recommended_action");
+
+                    b.Property<int>("RecurrencePeriodDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("recurrence_period_days");
+
+                    b.Property<bool>("Recurring")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("recurring");
 
                     b.Property<string>("ResolutionNotes")
                         .HasMaxLength(500)
@@ -456,6 +648,9 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
 
                     b.HasIndex("OrganizationId", "Status")
                         .HasDatabaseName("i_x_fault_cases_organization_id_status");
+
+                    b.HasIndex("HvofSystemId", "Parameter", "Band", "EpochMillis")
+                        .HasDatabaseName("i_x_fault_cases_hvof_system_id_parameter_band_epoch_millis");
 
                     b.HasIndex("SpraySessionId", "Parameter", "Band", "EpochMillis")
                         .HasDatabaseName("i_x_fault_cases_spray_session_id_parameter_band_epoch_millis");
@@ -652,6 +847,222 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                         .HasDatabaseName("i_x_roles_name");
 
                     b.ToTable("roles");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Notifications.Domain.Model.Aggregates.Alert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AttendedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("attended_at");
+
+                    b.Property<int?>("AttendedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("attended_by_user_id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EmailDelivery")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("email_delivery");
+
+                    b.Property<DateTimeOffset>("GeneratedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("generated_at");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("message");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("severity");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("source_type");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TargetRole")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("target_role");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("varchar(160)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_alerts");
+
+                    b.HasIndex("OrganizationId", "Status")
+                        .HasDatabaseName("i_x_alerts_organization_id_status");
+
+                    b.HasIndex("SourceType", "SourceId", "Reference", "GeneratedAt")
+                        .HasDatabaseName("i_x_alerts_source_type_source_id_reference_generated_at");
+
+                    b.ToTable("alerts");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Notifications.Domain.Model.Aggregates.NewsletterSubscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("MailchimpMemberId")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("mailchimp_member_id");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("SubscribedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("subscribed_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_newsletter_subscriptions");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_newsletter_subscriptions_email");
+
+                    b.ToTable("newsletter_subscriptions");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Notifications.Domain.Model.Aggregates.NotificationPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("CriticalFaults")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("critical_faults");
+
+                    b.Property<bool>("EmailEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("email_enabled");
+
+                    b.Property<bool>("InAppEnabled")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("in_app_enabled");
+
+                    b.Property<string>("MinimumEmailSeverity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("minimum_email_severity");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("int")
+                        .HasColumnName("organization_id");
+
+                    b.Property<bool>("ParameterDeviations")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("parameter_deviations");
+
+                    b.Property<bool>("PrematureFailures")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("premature_failures");
+
+                    b.Property<bool>("RecurringPatterns")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("recurring_patterns");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_notification_preferences");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_notification_preferences_user_id");
+
+                    b.ToTable("notification_preferences");
                 });
 
             modelBuilder.Entity("EdgeWatchPlatform.API.ProcessMonitoring.Domain.Model.Aggregates.SpraySession", b =>
@@ -1071,6 +1482,89 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                     b.ToTable("customers");
                 });
 
+            modelBuilder.Entity("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.FieldReturn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ComponentId")
+                        .HasColumnType("int")
+                        .HasColumnName("component_id");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int")
+                        .HasColumnName("customer_id");
+
+                    b.Property<int>("HourmeterAtDelivery")
+                        .HasColumnType("int")
+                        .HasColumnName("hourmeter_at_delivery");
+
+                    b.Property<int>("HourmeterAtReturn")
+                        .HasColumnType("int")
+                        .HasColumnName("hourmeter_at_return");
+
+                    b.Property<int>("OriginRecuperationId")
+                        .HasColumnType("int")
+                        .HasColumnName("origin_recuperation_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("outcome");
+
+                    b.Property<int>("PcrTargetHours")
+                        .HasColumnType("int")
+                        .HasColumnName("pcr_target_hours");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("RegisteredByOrganizationId")
+                        .HasColumnType("int")
+                        .HasColumnName("registered_by_organization_id");
+
+                    b.Property<int>("RegisteredByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("registered_by_user_id");
+
+                    b.Property<DateTime>("ReturnedAt")
+                        .HasColumnType("date")
+                        .HasColumnName("returned_at");
+
+                    b.Property<int>("ServiceLifeHours")
+                        .HasColumnType("int")
+                        .HasColumnName("service_life_hours");
+
+                    b.Property<int>("SupplierOrganizationId")
+                        .HasColumnType("int")
+                        .HasColumnName("supplier_organization_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_field_returns");
+
+                    b.HasIndex("ComponentId", "ReturnedAt")
+                        .HasDatabaseName("i_x_field_returns_component_id_returned_at");
+
+                    b.HasIndex("SupplierOrganizationId", "ReturnedAt")
+                        .HasDatabaseName("i_x_field_returns_supplier_organization_id_returned_at");
+
+                    b.ToTable("field_returns");
+                });
+
             modelBuilder.Entity("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.RecoveredComponent", b =>
                 {
                     b.Property<int>("Id")
@@ -1254,6 +1748,16 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                     b.ToTable("recuperations");
                 });
 
+            modelBuilder.Entity("EdgeWatchPlatform.API.Billing.Domain.Model.Aggregates.Subscription", b =>
+                {
+                    b.HasOne("EdgeWatchPlatform.API.Billing.Domain.Model.Aggregates.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_subscriptions_plans_plan_id");
+                });
+
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates.Recipe", b =>
                 {
                     b.HasOne("EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates.HvofSystem", null)
@@ -1348,6 +1852,16 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                         });
 
                     b.Navigation("SupportedProtocols");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.ControllerTag", b =>
+                {
+                    b.HasOne("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.Controller", null)
+                        .WithMany("Tags")
+                        .HasForeignKey("ControllerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_controller_tags_controllers_controller_id");
                 });
 
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.HvofPart", b =>
@@ -1641,6 +2155,46 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
                     b.Navigation("Widgets");
                 });
 
+            modelBuilder.Entity("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.FieldReturn", b =>
+                {
+                    b.HasOne("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.RecoveredComponent", null)
+                        .WithMany()
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_field_returns_components_component_id");
+
+                    b.OwnsMany("EdgeWatchPlatform.API.Traceability.Domain.Model.ValueObjects.OriginSession", "OriginSessions", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("FieldReturnId")
+                                .HasColumnType("int")
+                                .HasColumnName("field_return_id");
+
+                            b1.Property<int>("SessionId")
+                                .HasColumnType("int")
+                                .HasColumnName("session_id");
+
+                            b1.HasKey("Id")
+                                .HasName("p_k_field_return_origin_sessions");
+
+                            b1.HasIndex("FieldReturnId")
+                                .HasDatabaseName("i_x_field_return_origin_sessions_field_return_id");
+
+                            b1.ToTable("field_return_origin_sessions", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("FieldReturnId")
+                                .HasConstraintName("f_k_field_return_origin_sessions_field_returns_field_return_id");
+                        });
+
+                    b.Navigation("OriginSessions");
+                });
+
             modelBuilder.Entity("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.RecoveredComponent", b =>
                 {
                     b.HasOne("EdgeWatchPlatform.API.Traceability.Domain.Model.Aggregates.Customer", null)
@@ -1709,6 +2263,11 @@ namespace EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFramewor
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates.Recipe", b =>
                 {
                     b.Navigation("Parameters");
+                });
+
+            modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.Controller", b =>
+                {
+                    b.Navigation("Tags");
                 });
 
             modelBuilder.Entity("EdgeWatchPlatform.API.Equipment.Domain.Model.Entities.HvofSubsystem", b =>
