@@ -117,4 +117,21 @@
   <data name="Equipment.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>El sistema HVOF {0} ya se encuentra en el estado solicitado.</value></data>
   <data name="ProcessMonitoringError.HvofSystemNotActive" xml:space="preserve"><value>Sistema HVOF no activo</value></data>
   <data name="ProcessMonitoring.HvofSystemNotActive" xml:space="preserve"><value>El sistema HVOF {0} no está ACTIVE; no se puede iniciar una sesión de rociado en él.</value></data>
+  <data name="BillingError.PlanNotFound" xml:space="preserve"><value>Plan no encontrado</value></data>
+  <data name="BillingError.SubscriptionNotFound" xml:space="preserve"><value>Suscripción no encontrada</value></data>
+  <data name="BillingError.OrganizationNotFound" xml:space="preserve"><value>Organización no encontrada</value></data>
+  <data name="BillingError.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>Plan no disponible para la organización</value></data>
+  <data name="BillingError.PlanAlreadyActive" xml:space="preserve"><value>Plan ya activo</value></data>
+  <data name="BillingError.Forbidden" xml:space="preserve"><value>Prohibido</value></data>
+  <data name="BillingError.OperationCancelled" xml:space="preserve"><value>Operación de facturación cancelada</value></data>
+  <data name="BillingError.DatabaseError" xml:space="preserve"><value>Error de base de datos de facturación</value></data>
+  <data name="BillingError.InternalServerError" xml:space="preserve"><value>Error inesperado de facturación</value></data>
+  <data name="Billing.PlanNotFound" xml:space="preserve"><value>El plan {0} no existe.</value></data>
+  <data name="Billing.SubscriptionNotFound" xml:space="preserve"><value>La suscripción {0} no existe.</value></data>
+  <data name="Billing.OrganizationNotFound" xml:space="preserve"><value>La organización {0} no existe.</value></data>
+  <data name="Billing.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>El plan {0} no está disponible para el tipo de la organización.</value></data>
+  <data name="Billing.PlanAlreadyActive" xml:space="preserve"><value>La organización ya tiene una suscripción activa al plan {0}.</value></data>
+  <data name="Billing.Forbidden" xml:space="preserve"><value>Solo los administradores de la organización gestionan la suscripción.</value></data>
+  <data name="Billing.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de facturación.</value></data>
+  <data name="Billing.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Billing.</value></data>
 </root>

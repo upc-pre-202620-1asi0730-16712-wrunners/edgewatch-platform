@@ -1,3 +1,4 @@
+using EdgeWatchPlatform.API.Billing.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.Equipment.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.FaultDiagnosis.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
 using EdgeWatchPlatform.API.Reporting.Infrastructure.Persistence.EntityFrameworkCore.Configuration;
@@ -24,6 +25,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
 
         // Bounded context configurations are applied here, one call per context.
         builder.ApplyIamConfiguration();
+        builder.ApplyBillingConfiguration();
         builder.ApplyEquipmentConfiguration();
         builder.ApplyRecipeConfiguration();
         builder.ApplyTraceabilityConfiguration();

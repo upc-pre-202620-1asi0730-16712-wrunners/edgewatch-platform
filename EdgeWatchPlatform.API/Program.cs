@@ -1,6 +1,16 @@
 using System.Globalization;
 using Cortex.Mediator.Commands;
 using Cortex.Mediator.DependencyInjection;
+using EdgeWatchPlatform.API.Billing.Application.Acl;
+using EdgeWatchPlatform.API.Billing.Application.CommandServices;
+using EdgeWatchPlatform.API.Billing.Application.Internal.CommandServices;
+using EdgeWatchPlatform.API.Billing.Application.Internal.OutboundServices.Acl;
+using EdgeWatchPlatform.API.Billing.Application.Internal.QueryServices;
+using EdgeWatchPlatform.API.Billing.Application.QueryServices;
+using EdgeWatchPlatform.API.Billing.Domain.Model.Commands;
+using EdgeWatchPlatform.API.Billing.Domain.Repositories;
+using EdgeWatchPlatform.API.Billing.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using EdgeWatchPlatform.API.Billing.Interfaces.Acl;
 using EdgeWatchPlatform.API.Equipment.Application.Acl;
 using EdgeWatchPlatform.API.Equipment.Application.Internal.CommandServices;
 using EdgeWatchPlatform.API.Equipment.Application.Internal.OutboundServices.Acl;
@@ -159,6 +169,16 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IHashingService, HashingService>();
 builder.Services.AddScoped<IIamContextFacade, IamContextFacade>();
 
+// Dependency injection — Billing
+builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+builder.Services.AddScoped<ExternalIamService>();
+builder.Services.AddScoped<IPlanCommandService, PlanCommandService>();
+builder.Services.AddScoped<IPlanQueryService, PlanQueryService>();
+builder.Services.AddScoped<ISubscriptionCommandService, SubscriptionCommandService>();
+builder.Services.AddScoped<ISubscriptionQueryService, SubscriptionQueryService>();
+builder.Services.AddScoped<IBillingContextFacade, BillingContextFacade>();
+
 // Dependency injection — Equipment
 builder.Services.AddScoped<IHvofSystemRepository, HvofSystemRepository>();
 builder.Services.AddScoped<IHvofSystemCommandService, HvofSystemCommandService>();
@@ -219,6 +239,7 @@ using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
     await scope.ServiceProvider.GetRequiredService<IRoleCommandService>().Handle(new SeedRolesCommand());
+    await scope.ServiceProvider.GetRequiredService<IPlanCommandService>().Handle(new SeedDefaultPlansCommand());
 }
 
 app.UseExceptionHandler();
