@@ -7,6 +7,7 @@ using EdgeWatchPlatform.API.Reporting.Interfaces.Rest.Resources;
 using EdgeWatchPlatform.API.Reporting.Interfaces.Rest.Transform;
 using EdgeWatchPlatform.API.Shared.Interfaces.Rest.ProblemDetails;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
 
 namespace EdgeWatchPlatform.API.Reporting.Interfaces.Rest;
@@ -26,7 +27,7 @@ public class RecuperationQualityCertificatesController(IGeneratedReportCommandSe
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
-    public async Task<IActionResult> IssueQualityCertificate(int recuperationId, [FromBody] IssueQualityCertificateResource? resource, CancellationToken cancellationToken)
+    public async Task<IActionResult> IssueQualityCertificate(int recuperationId, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] IssueQualityCertificateResource? resource, CancellationToken cancellationToken)
     {
         var user = (IamUser)HttpContext.Items["User"]!;
         var result = await commandService.Handle(new IssueQualityCertificateCommand(recuperationId, user.OrganizationId, user.Id, resource?.ReportTemplateId), cancellationToken);
