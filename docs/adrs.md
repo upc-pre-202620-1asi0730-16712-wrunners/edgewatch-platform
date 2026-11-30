@@ -17,6 +17,10 @@ This document records the key architectural decisions made for the **EdgeWatch P
 9. [ADR-009: RFC 9457 problem details localized by Accept-Language](#adr-009-rfc-9457-problem-details-localized-by-accept-language)
 10. [ADR-010: Anti-corruption-layer context facades](#adr-010-anti-corruption-layer-context-facades)
 11. [ADR-011: Collections scoped to the signed-in organization and nested resources](#adr-011-collections-scoped-to-the-signed-in-organization-and-nested-resources)
+12. [ADR-012: Notifications as a bounded context fed by domain events](#adr-012-notifications-as-a-bounded-context-fed-by-domain-events)
+13. [ADR-013: Billing with a seeded plan catalog and one active subscription per organization](#adr-013-billing-with-a-seeded-plan-catalog-and-one-active-subscription-per-organization)
+14. [ADR-014: Field returns and PCR compliance computed in the domain](#adr-014-field-returns-and-pcr-compliance-computed-in-the-domain)
+15. [ADR-015: Controller tag mapping proposed by keyword heuristics](#adr-015-controller-tag-mapping-proposed-by-keyword-heuristics)
 
 ---
 
@@ -206,3 +210,71 @@ The first version exposed collections such as `GET /users?organizationId=` and `
 ### Consequences
 - **Positive:** a client cannot read another organization's data by changing a parameter; the API reads as a hierarchy of resources.
 - **Negative:** the web application must update the calls that passed `organizationId`, `hvofSystemId`, `customerId` or `recuperationId`.
+
+## ADR-012: Notifications as a bounded context fed by domain events
+
+- **Status:** Accepted
+- **Date:** 2026-11-30
+
+### Context
+Operators, maintenance supervisors, quality engineers and reliability engineers must be told about deviations, fault cases, recurring patterns and premature failures (US31, US32, US43, US51) without the producing contexts knowing who listens.
+
+### Decision
+- A `Notifications` bounded context owns `Alert` (addressed to a role of an organization, `GENERATED → ATTENDED`), `NotificationPreference` (channels and alert types per user) and `NewsletterSubscription`.
+- Alerts are raised only by event handlers of other contexts' domain events; repeated alerts of the same source and reference are suppressed for five minutes.
+- `DispatchDomainEventsInterceptor` re-scans the change tracker so that events raised by handlers (a fault case opened from a reading, an alert raised from a fault case) are dispatched inside the same unit of work.
+- The e-mail channel is an outbound service (`IAlertEmailService`, Mailchimp Transactional) that never breaks the operation that raised the alert; the newsletter audience uses the Mailchimp Marketing API.
+
+### Consequences
+- **Positive:** producing contexts stay unaware of notifications; recipients are resolved by role through `IIamContextFacade`; the platform works without Mailchimp keys.
+- **Negative:** e-mail delivery runs inside the saving unit of work, so a slow provider delays the request (bounded by a 10 s timeout).
+
+## ADR-013: Billing with a seeded plan catalog and one active subscription per organization
+
+- **Status:** Accepted
+- **Date:** 2026-11-30
+
+### Context
+The web application served plans and subscriptions from a fake API (US05, US06). The platform must own them and validate that a plan fits the organization type.
+
+### Decision
+- `Plan` is a catalog aggregate seeded on startup (ids match the web application) and `Subscription` lasts one year; selecting a plan cancels the previous `ACTIVE` subscription and an `ACTIVE` subscription past its end date is reported `EXPIRED` on read.
+- `POST /subscriptions` takes only the `planId`; the organization comes from the token and its type from `IIamContextFacade`, so OPERATOR plans are only for recuperation suppliers and ASSET_OWNER plans for asset owners.
+
+### Consequences
+- **Positive:** no payment data is stored; the compatibility rule lives in the `Plan` aggregate; `IBillingContextFacade.HasActiveSubscription` is available to gate features.
+- **Negative:** renewals and payments are out of scope; prices are fixed in the seed.
+
+## ADR-014: Field returns and PCR compliance computed in the domain
+
+- **Status:** Accepted
+- **Date:** 2026-11-30
+
+### Context
+Asset owners register when a recovered component comes back from the field and need to know whether it reached its PCR target, which supplier performs better and which spray session coated a prematurely failed component (US39–US43).
+
+### Decision
+- `FieldReturn` is an aggregate of Traceability created from the component and its latest `DELIVERED` recuperation: service life = hourmeter at return − hourmeter at entry; outcome `ACHIEVED`, `PREMATURE_FAILURE` or `NOT_EVALUABLE` (no PCR target); the origin spray sessions are copied from the recuperation.
+- A premature failure raises `PrematureFailureDetectedEvent`; Notifications alerts the supplier's quality engineers and the asset owner's reliability engineers.
+- The PCR compliance report lives in Reporting and reads `FieldReturnSnapshot`s through `ITraceabilityContextFacade`, grouping by supplier, machine model or component type.
+- Asset owners see the components of every customer linked to them (`Customer.LinkedAssetOwnerOrganizationId`) and the certificates of those components.
+
+### Consequences
+- **Positive:** the evaluation is deterministic and auditable; both segments share the same data without the asset owner reading the supplier's sessions.
+- **Negative:** the link between an asset owner organization and a supplier's customer is set by the supplier.
+
+## ADR-015: Controller tag mapping proposed by keyword heuristics
+
+- **Status:** Accepted
+- **Date:** 2026-11-30
+
+### Context
+The tag file of a PLC names hundreds of addresses; mapping each one to a subsystem and a process parameter by hand is slow and error-prone (US10, US11).
+
+### Decision
+- `ControllerTag` is an entity of the `Controller` inside the `HvofSystem` aggregate. The import (rows parsed by the client from CSV or JSON) proposes a role, a subsystem type and a parameter from keywords in the tag name (`FDR`/`FEEDER` → powder feeder, `O2`/`OXY` → oxygen flow, `ALARM`/`FAULT` → fault indicator, ...).
+- The maintenance supervisor confirms or corrects each mapping (`PUT .../tag-mappings/{tagId}`); the aggregate enforces one confirmed tag per parameter and that the subsystem measures the parameter.
+
+### Consequences
+- **Positive:** most tags arrive already classified; the invariants stay in the aggregate.
+- **Negative:** the heuristics are English/Spanish keyword based and must be reviewed for other vendors' naming conventions.
