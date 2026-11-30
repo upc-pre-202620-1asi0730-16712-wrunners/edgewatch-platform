@@ -6,6 +6,7 @@ namespace EdgeWatchPlatform.API.Equipment.Domain.Model.Entities;
 public class Controller
 {
     private readonly List<SupportedProtocol> _supportedProtocols = [];
+    private readonly List<ControllerTag> _tags = [];
 
     protected Controller()
     {
@@ -72,4 +73,26 @@ public class Controller
     public int Slot { get; private set; }
     public string? EndpointUrl { get; private set; }
     public IReadOnlyCollection<SupportedProtocol> SupportedProtocols => _supportedProtocols.AsReadOnly();
+    public IReadOnlyCollection<ControllerTag> Tags => _tags.AsReadOnly();
+
+    public ControllerTag? FindTagById(int tagId) => _tags.FirstOrDefault(t => t.Id == tagId);
+
+    /// <summary>Imports tag rows proposing a mapping for each new one; rows whose name already exists are skipped. Returns the tags added.</summary>
+    public IReadOnlyCollection<ControllerTag> ImportTags(IEnumerable<(string TagName, string? DataType, string? Description)> rows)
+    {
+        var added = new List<ControllerTag>();
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrWhiteSpace(row.TagName)) continue;
+            if (_tags.Any(t => string.Equals(t.TagName, row.TagName.Trim(), StringComparison.OrdinalIgnoreCase))) continue;
+            var tag = ControllerTag.Propose(row.TagName, row.DataType, row.Description);
+            _tags.Add(tag);
+            added.Add(tag);
+        }
+        return added;
+    }
+
+    /// <summary>True when another tag of this controller is already confirmed for the same parameter (one tag per parameter).</summary>
+    public bool HasOtherTagConfirmedForParameter(int tagId, string parameter) =>
+        _tags.Any(t => t.Id != tagId && t.IsConfirmed && t.Role == TagRole.AnalogReading && string.Equals(t.Parameter, parameter, StringComparison.OrdinalIgnoreCase));
 }

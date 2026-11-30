@@ -21,6 +21,12 @@ public class SpraySessionQueryService(ISpraySessionRepository sessionRepository,
     public async Task<IEnumerable<ProcessReading>> Handle(GetAllReadingsBySpraySessionIdQuery query, CancellationToken cancellationToken = default) =>
         await readingRepository.FindBySpraySessionIdAsync(query.SpraySessionId, query.Band, cancellationToken);
 
+    public async Task<IEnumerable<SpraySession>> Handle(GetAllSpraySessionsByHvofSystemIdQuery query, CancellationToken cancellationToken = default) =>
+        await sessionRepository.FindByHvofSystemIdAsync(query.HvofSystemId, query.From, query.To, cancellationToken);
+
+    public async Task<bool> Handle(ExistsActiveSpraySessionByHvofSystemIdQuery query, CancellationToken cancellationToken = default) =>
+        await sessionRepository.ExistsActiveByHvofSystemIdAsync(query.HvofSystemId, cancellationToken);
+
     public async Task<(int warning, int shutdown)> Handle(GetDeviationCountBySpraySessionIdQuery query, CancellationToken cancellationToken = default)
     {
         var warning = await readingRepository.CountBySpraySessionIdAndBandAsync(query.SpraySessionId, Band.Warning, cancellationToken);

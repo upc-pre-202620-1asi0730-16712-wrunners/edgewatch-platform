@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Shared.Application.Patterns;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Configuration;
@@ -12,6 +11,7 @@ using EdgeWatchPlatform.API.Traceability.Interfaces.REST.Transform;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
 
 namespace EdgeWatchPlatform.API.Traceability.Interfaces.REST;
 
@@ -40,24 +40,14 @@ public class RecuperationsController(
         return ActionResultFromOpenRecuperationResultAssembler.ToActionResult(result, localizer, Request);
     }
 
-    /// <summary>Lists recuperations, optionally filtered by supplier organization and/or customer.</summary>
+    /// <summary>Lists the recuperations of the signed-in user's organization.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<RecuperationResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllRecuperations(
-        [FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidOrganizationId")] int? supplierOrganizationId,
-        [FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidCustomerId")] int? customerId,
-        CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAllRecuperations(CancellationToken cancellationToken)
     {
-        IEnumerable<Recuperation> recuperations = customerId is { } customer
-            ? await queryService.Handle(new GetAllRecuperationsByCustomerIdQuery(customer), cancellationToken)
-            : supplierOrganizationId is { } organization
-                ? await queryService.Handle(new GetAllRecuperationsBySupplierOrganizationIdQuery(organization), cancellationToken)
-                : await queryService.Handle(new GetAllRecuperationsQuery(), cancellationToken);
-
-        if (customerId is not null && supplierOrganizationId is { } supplier)
-            recuperations = recuperations.Where(r => r.SupplierOrganizationId == supplier);
-
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
+        var recuperations = await queryService.Handle(new GetAllRecuperationsBySupplierOrganizationIdQuery(organizationId), cancellationToken);
         return Ok(recuperations.Select(RecuperationResourceFromEntityAssembler.ToResourceFromEntity));
     }
 

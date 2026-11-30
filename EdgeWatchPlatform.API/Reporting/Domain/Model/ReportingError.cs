@@ -10,6 +10,11 @@ public enum ReportingError
     InvalidTemplateTransition,
     InvalidTemplateLayout,
     Forbidden,
+    RecuperationNotFound,
+    RecuperationNotCompleted,
+    SessionsWithDeviations,
+    NoCertificateTemplate,
+    ComponentNotFound,
     OperationCancelled,
     DatabaseError,
     InternalServerError

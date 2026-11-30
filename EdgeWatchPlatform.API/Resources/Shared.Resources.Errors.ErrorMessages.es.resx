@@ -106,4 +106,57 @@
   <data name="Reporting.Forbidden" xml:space="preserve"><value>Solo los administradores y los ingenieros de calidad gestionan plantillas de reporte.</value></data>
   <data name="Reporting.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos durante la operación de reportes.</value></data>
   <data name="Reporting.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Reportes.</value></data>
+  <data name="EquipmentError.ControllerTagNotFound" xml:space="preserve"><value>Tag del controlador no encontrado</value></data>
+  <data name="EquipmentError.DuplicateTagParameter" xml:space="preserve"><value>Parámetro de tag duplicado</value></data>
+  <data name="EquipmentError.InvalidTagMapping" xml:space="preserve"><value>Mapeo de tag inválido</value></data>
+  <data name="EquipmentError.HvofSystemHasActiveSession" xml:space="preserve"><value>El sistema HVOF tiene una sesión activa</value></data>
+  <data name="EquipmentError.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>Transición de estado del sistema HVOF inválida</value></data>
+  <data name="Equipment.ControllerTagNotFound" xml:space="preserve"><value>El tag {0} no existe en el controlador.</value></data>
+  <data name="Equipment.DuplicateTagParameter" xml:space="preserve"><value>Otro tag del controlador ya está confirmado para el parámetro {0}.</value></data>
+  <data name="Equipment.HvofSystemHasActiveSession" xml:space="preserve"><value>El sistema HVOF {0} tiene una sesión de rociado activa; finalízala antes de cambiar el estado.</value></data>
+  <data name="Equipment.InvalidHvofSystemStatusTransition" xml:space="preserve"><value>El sistema HVOF {0} ya se encuentra en el estado solicitado.</value></data>
+  <data name="ProcessMonitoringError.HvofSystemNotActive" xml:space="preserve"><value>Sistema HVOF no activo</value></data>
+  <data name="ProcessMonitoring.HvofSystemNotActive" xml:space="preserve"><value>El sistema HVOF {0} no está ACTIVE; no se puede iniciar una sesión de rociado en él.</value></data>
+  <data name="BillingError.PlanNotFound" xml:space="preserve"><value>Plan no encontrado</value></data>
+  <data name="BillingError.SubscriptionNotFound" xml:space="preserve"><value>Suscripción no encontrada</value></data>
+  <data name="BillingError.OrganizationNotFound" xml:space="preserve"><value>Organización no encontrada</value></data>
+  <data name="BillingError.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>Plan no disponible para la organización</value></data>
+  <data name="BillingError.PlanAlreadyActive" xml:space="preserve"><value>Plan ya activo</value></data>
+  <data name="BillingError.Forbidden" xml:space="preserve"><value>Prohibido</value></data>
+  <data name="BillingError.OperationCancelled" xml:space="preserve"><value>Operación de facturación cancelada</value></data>
+  <data name="BillingError.DatabaseError" xml:space="preserve"><value>Error de base de datos de facturación</value></data>
+  <data name="BillingError.InternalServerError" xml:space="preserve"><value>Error inesperado de facturación</value></data>
+  <data name="Billing.PlanNotFound" xml:space="preserve"><value>El plan {0} no existe.</value></data>
+  <data name="Billing.SubscriptionNotFound" xml:space="preserve"><value>La suscripción {0} no existe.</value></data>
+  <data name="Billing.OrganizationNotFound" xml:space="preserve"><value>La organización {0} no existe.</value></data>
+  <data name="Billing.PlanNotCompatibleWithOrganization" xml:space="preserve"><value>El plan {0} no está disponible para el tipo de la organización.</value></data>
+  <data name="Billing.PlanAlreadyActive" xml:space="preserve"><value>La organización ya tiene una suscripción activa al plan {0}.</value></data>
+  <data name="Billing.Forbidden" xml:space="preserve"><value>Solo los administradores de la organización gestionan la suscripción.</value></data>
+  <data name="Billing.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de facturación.</value></data>
+  <data name="Billing.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Billing.</value></data>
+  <data name="NotificationsError.AlertNotFound" xml:space="preserve"><value>Alerta no encontrada</value></data>
+  <data name="NotificationsError.AlertAlreadyAttended" xml:space="preserve"><value>Alerta ya atendida</value></data>
+  <data name="NotificationsError.DuplicateNewsletterSubscription" xml:space="preserve"><value>Suscripción al newsletter duplicada</value></data>
+  <data name="NotificationsError.NewsletterServiceUnavailable" xml:space="preserve"><value>Servicio de newsletter no disponible</value></data>
+  <data name="NotificationsError.NewsletterSubscriptionRejected" xml:space="preserve"><value>Suscripción al newsletter rechazada</value></data>
+  <data name="NotificationsError.OperationCancelled" xml:space="preserve"><value>Operación de notificaciones cancelada</value></data>
+  <data name="NotificationsError.DatabaseError" xml:space="preserve"><value>Error de base de datos de notificaciones</value></data>
+  <data name="NotificationsError.InternalServerError" xml:space="preserve"><value>Error inesperado de notificaciones</value></data>
+  <data name="Notifications.AlertNotFound" xml:space="preserve"><value>La alerta {0} no existe.</value></data>
+  <data name="Notifications.AlertAlreadyAttended" xml:space="preserve"><value>La alerta {0} ya fue atendida.</value></data>
+  <data name="Notifications.DuplicateNewsletterSubscription" xml:space="preserve"><value>El correo {0} ya está suscrito al newsletter.</value></data>
+  <data name="Notifications.NewsletterServiceUnavailable" xml:space="preserve"><value>Mailchimp no está configurado o no respondió; inténtalo más tarde.</value></data>
+  <data name="Notifications.NewsletterSubscriptionRejected" xml:space="preserve"><value>Mailchimp rechazó el correo {0}.</value></data>
+  <data name="Notifications.DatabaseError" xml:space="preserve"><value>Ocurrió un error de base de datos en la operación de notificaciones.</value></data>
+  <data name="Notifications.InternalServerError" xml:space="preserve"><value>Ocurrió un error inesperado en Notifications.</value></data>
+  <data name="ReportingError.RecuperationNotFound" xml:space="preserve"><value>Recuperación no encontrada</value></data>
+  <data name="ReportingError.RecuperationNotCompleted" xml:space="preserve"><value>Recuperación no completada</value></data>
+  <data name="ReportingError.SessionsWithDeviations" xml:space="preserve"><value>Sesiones con desviaciones</value></data>
+  <data name="ReportingError.NoCertificateTemplate" xml:space="preserve"><value>Sin plantilla de certificado</value></data>
+  <data name="ReportingError.ComponentNotFound" xml:space="preserve"><value>Componente no encontrado</value></data>
+  <data name="Reporting.RecuperationNotFound" xml:space="preserve"><value>La recuperación {0} no existe.</value></data>
+  <data name="Reporting.RecuperationNotCompleted" xml:space="preserve"><value>La recuperación {0} debe estar COMPLETED o DELIVERED para emitir su certificado.</value></data>
+  <data name="Reporting.SessionsWithDeviations" xml:space="preserve"><value>La recuperación {0} tiene sesiones aún activas o con lecturas de shutdown; no se puede emitir el certificado.</value></data>
+  <data name="Reporting.NoCertificateTemplate" xml:space="preserve"><value>La organización no tiene una plantilla QUALITY_CERTIFICATE activa.</value></data>
+  <data name="Reporting.ComponentNotFound" xml:space="preserve"><value>El componente {0} no existe.</value></data>
 </root>

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Equipment.Application.Services;
 using EdgeWatchPlatform.API.Equipment.Domain.Model;
@@ -67,17 +66,6 @@ public class RecipesController(
         return recipe is null
             ? EquipmentActionResultAssembler.ToActionResultFromError(this, EquipmentError.RecipeNotFound, EquipmentErrors.RecipeNotFound, problemDetailsFactory, id)
             : Ok(RecipeResourceFromEntityAssembler.ToResourceFromEntity(recipe));
-    }
-
-    /// <summary>Lists the recipes of an HVOF system.</summary>
-    [HttpGet]
-    [EndpointSummary("Get the recipes of an HVOF system")]
-    [ProducesResponseType(typeof(IEnumerable<RecipeResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllRecipesByHvofSystemId([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidHvofSystemId")] int hvofSystemId, CancellationToken cancellationToken)
-    {
-        var recipes = await queryService.Handle(new GetAllRecipesByHvofSystemIdQuery(hvofSystemId), cancellationToken);
-        return Ok(recipes.Select(RecipeResourceFromEntityAssembler.ToResourceFromEntity));
     }
 
     /// <summary>Replaces the data of a DRAFT recipe.</summary>

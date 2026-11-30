@@ -15,4 +15,7 @@ public interface IHvofSystemCommandService
     Task<Result<HvofSubsystem>> Handle(UpdateSubsystemCommand command, CancellationToken cancellationToken = default);
     Task<Result<Controller>> Handle(UpdateControllerCommand command, CancellationToken cancellationToken = default);
     Task<Result<HvofSystem>> Handle(RemovePartFromSubsystemCommand command, CancellationToken cancellationToken = default);
+    Task<Result<HvofSystem>> Handle(ChangeHvofSystemStatusCommand command, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyCollection<ControllerTag>>> Handle(ImportControllerTagsCommand command, CancellationToken cancellationToken = default);
+    Task<Result<ControllerTag>> Handle(ConfirmControllerTagMappingCommand command, CancellationToken cancellationToken = default);
 }

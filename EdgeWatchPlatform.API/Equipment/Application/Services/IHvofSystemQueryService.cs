@@ -14,4 +14,7 @@ public interface IHvofSystemQueryService
 
     /// <summary>Controllers of a system, or null when the system does not exist.</summary>
     Task<IEnumerable<Controller>?> Handle(GetAllControllersByHvofSystemIdQuery query, CancellationToken cancellationToken = default);
+
+    /// <summary>Tags of a controller, or null when the system or the controller does not exist.</summary>
+    Task<IEnumerable<ControllerTag>?> Handle(GetAllTagsByControllerIdQuery query, CancellationToken cancellationToken = default);
 }

@@ -130,4 +130,19 @@
   <data name="InvalidSubjectType" xml:space="preserve"><value>The subject type must be SPRAY_SESSION or RECUPERATION.</value></data>
   <data name="InvalidSubjectId" xml:space="preserve"><value>The subject id is invalid.</value></data>
   <data name="RequiredFileName" xml:space="preserve"><value>The file name is required.</value></data>
+  <data name="RequiredTagName" xml:space="preserve"><value>The tag name is required.</value></data>
+  <data name="RequiredTags" xml:space="preserve"><value>At least one tag is required.</value></data>
+  <data name="RequiredTagRole" xml:space="preserve"><value>The tag role is required.</value></data>
+  <data name="InvalidTagRole" xml:space="preserve"><value>The role must be ANALOG_READING, FAULT_INDICATOR, RECIPE_NUMBER, SPRAY_ACTIVE or IGNORED.</value></data>
+  <data name="InvalidSubsystemId" xml:space="preserve"><value>The subsystem id must be a positive integer.</value></data>
+  <data name="InvalidParameterName" xml:space="preserve"><value>The parameter must be snake_case (e.g. fuel_gas_flow).</value></data>
+  <data name="InvalidPlanId" xml:space="preserve"><value>The plan id must be a positive integer.</value></data>
+  <data name="RequiredSeverity" xml:space="preserve"><value>The severity is required.</value></data>
+  <data name="InvalidAlertSeverity" xml:space="preserve"><value>The severity must be WARNING or CRITICAL.</value></data>
+  <data name="ForbiddenTitle" xml:space="preserve"><value>Forbidden</value></data>
+  <data name="RequiredReturnedAt" xml:space="preserve"><value>The return date is required.</value></data>
+  <data name="RequiredReason" xml:space="preserve"><value>The reason is required.</value></data>
+  <data name="ComponentNotDelivered" xml:space="preserve"><value>The component has no delivered recuperation to return from; it must be IN_SERVICE.</value></data>
+  <data name="HourmeterBelowDelivery" xml:space="preserve"><value>The hourmeter at return cannot be lower than the hourmeter at entry of the recuperation that delivered the component.</value></data>
+  <data name="ComponentForbidden" xml:space="preserve"><value>Only the supplier of the component or the asset owner linked to its customer can access it.</value></data>
 </root>

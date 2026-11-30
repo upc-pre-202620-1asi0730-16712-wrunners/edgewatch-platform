@@ -16,4 +16,10 @@ public class GeneratedReportRepository(AppDbContext context) : BaseRepository<Ge
         if (subjectId is { } id) query = query.Where(r => r.SubjectId == id);
         return await query.OrderByDescending(r => r.GeneratedAt).ToListAsync(cancellationToken);
     }
+
+    public async Task<IEnumerable<GeneratedReport>> FindQualityCertificatesByRecuperationIdsAsync(IReadOnlyCollection<int> recuperationIds, CancellationToken cancellationToken = default) =>
+        await Context.Set<GeneratedReport>()
+            .Join(Context.Set<ReportTemplate>(), r => r.ReportTemplateId, t => t.Id, (r, t) => new { r, t })
+            .Where(x => x.r.SubjectType == ReportSubjectType.Recuperation && recuperationIds.Contains(x.r.SubjectId) && x.t.ReportKind == ReportKind.QualityCertificate)
+            .Select(x => x.r).OrderByDescending(r => r.GeneratedAt).ToListAsync(cancellationToken);
 }

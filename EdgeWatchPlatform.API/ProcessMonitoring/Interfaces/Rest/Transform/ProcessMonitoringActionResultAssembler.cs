@@ -14,6 +14,7 @@ public static class ProcessMonitoringActionResultAssembler
         ProcessMonitoringError.SpraySessionNotFound => StatusCodes.Status404NotFound,
         ProcessMonitoringError.HvofSystemNotFound => StatusCodes.Status404NotFound,
         ProcessMonitoringError.RecuperationNotFound => StatusCodes.Status404NotFound,
+        ProcessMonitoringError.HvofSystemNotActive => StatusCodes.Status422UnprocessableEntity,
         ProcessMonitoringError.ActiveRecipeNotFound => StatusCodes.Status422UnprocessableEntity,
         ProcessMonitoringError.RecuperationOfAnotherOrganization => StatusCodes.Status422UnprocessableEntity,
         ProcessMonitoringError.SessionNotActive => StatusCodes.Status422UnprocessableEntity,

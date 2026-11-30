@@ -2,6 +2,7 @@ using EdgeWatchPlatform.API.Equipment.Domain.Model.Commands;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.Events;
 using EdgeWatchPlatform.API.Equipment.Domain.Model.ValueObjects;
 using EdgeWatchPlatform.API.Shared.Domain.Model.Aggregates.Internal;
+using EdgeWatchPlatform.API.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 
 namespace EdgeWatchPlatform.API.Equipment.Domain.Model.Aggregates;
 
@@ -39,4 +40,16 @@ public partial class HvofSystem : AggregateRoot
     public HvofSystemStatus Status { get; private set; }
 
     public void SetStatus(HvofSystemStatus status) => Status = status;
+
+    public bool IsActive => Status == HvofSystemStatus.Active;
+
+    /// <summary>Changes the availability of the system. Returns false when it is already in that status.</summary>
+    public bool TryChangeStatus(HvofSystemStatus status)
+    {
+        if (Status == status) return false;
+        var previous = Status;
+        Status = status;
+        AddDomainEvent(new HvofSystemStatusChangedEvent(Id, OrganizationId, previous.ToUpperSnakeCase(), status.ToUpperSnakeCase()));
+        return true;
+    }
 }

@@ -130,4 +130,19 @@
   <data name="InvalidSubjectType" xml:space="preserve"><value>El tipo de sujeto debe ser SPRAY_SESSION o RECUPERATION.</value></data>
   <data name="InvalidSubjectId" xml:space="preserve"><value>El id del sujeto es inválido.</value></data>
   <data name="RequiredFileName" xml:space="preserve"><value>El nombre del archivo es obligatorio.</value></data>
+  <data name="RequiredTagName" xml:space="preserve"><value>El nombre del tag es obligatorio.</value></data>
+  <data name="RequiredTags" xml:space="preserve"><value>Se requiere al menos un tag.</value></data>
+  <data name="RequiredTagRole" xml:space="preserve"><value>El rol del tag es obligatorio.</value></data>
+  <data name="InvalidTagRole" xml:space="preserve"><value>El rol debe ser ANALOG_READING, FAULT_INDICATOR, RECIPE_NUMBER, SPRAY_ACTIVE o IGNORED.</value></data>
+  <data name="InvalidSubsystemId" xml:space="preserve"><value>El id del subsistema debe ser un entero positivo.</value></data>
+  <data name="InvalidParameterName" xml:space="preserve"><value>El parámetro debe estar en snake_case (p. ej. fuel_gas_flow).</value></data>
+  <data name="InvalidPlanId" xml:space="preserve"><value>El id del plan debe ser un entero positivo.</value></data>
+  <data name="RequiredSeverity" xml:space="preserve"><value>La severidad es obligatoria.</value></data>
+  <data name="InvalidAlertSeverity" xml:space="preserve"><value>La severidad debe ser WARNING o CRITICAL.</value></data>
+  <data name="ForbiddenTitle" xml:space="preserve"><value>Prohibido</value></data>
+  <data name="RequiredReturnedAt" xml:space="preserve"><value>La fecha de retorno es obligatoria.</value></data>
+  <data name="RequiredReason" xml:space="preserve"><value>El motivo es obligatorio.</value></data>
+  <data name="ComponentNotDelivered" xml:space="preserve"><value>El componente no tiene una recuperación entregada de la cual retornar; debe estar IN_SERVICE.</value></data>
+  <data name="HourmeterBelowDelivery" xml:space="preserve"><value>El horómetro de retorno no puede ser menor al horómetro de ingreso de la recuperación que entregó el componente.</value></data>
+  <data name="ComponentForbidden" xml:space="preserve"><value>Solo el proveedor del componente o el asset owner vinculado a su cliente pueden acceder a él.</value></data>
 </root>

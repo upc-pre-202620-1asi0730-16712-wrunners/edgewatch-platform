@@ -33,6 +33,10 @@ public static class FaultDiagnosisModelConfiguration
         faultCase.Property(c => c.RecommendedAction).HasMaxLength(300).IsRequired();
         faultCase.Property(c => c.Status).HasUpperSnakeCaseConversion(20).IsRequired();
         faultCase.Property(c => c.ResolutionNotes).HasMaxLength(500);
+        faultCase.Property(c => c.Recurring).IsRequired().HasDefaultValue(false);
+        faultCase.Property(c => c.OccurrencesInPeriod).IsRequired().HasDefaultValue(0);
+        faultCase.Property(c => c.RecurrencePeriodDays).IsRequired().HasDefaultValue(0);
+        faultCase.HasIndex(c => new { c.HvofSystemId, c.Parameter, c.Band, c.EpochMillis });
         faultCase.HasIndex(c => new { c.OrganizationId, c.Status });
         faultCase.HasIndex(c => new { c.SpraySessionId, c.Parameter, c.Band, c.EpochMillis });
     }

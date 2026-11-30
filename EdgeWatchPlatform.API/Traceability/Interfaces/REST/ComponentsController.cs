@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Configuration;
 using EdgeWatchPlatform.API.Shared.Interfaces.ASP.Localization;
+using EdgeWatchPlatform.API.Traceability.Application.Internal.OutboundServices.Acl;
 using EdgeWatchPlatform.API.Traceability.Application.Services;
 using EdgeWatchPlatform.API.Traceability.Domain.Model.Queries;
 using EdgeWatchPlatform.API.Traceability.Interfaces.REST.Resources;
@@ -9,6 +9,7 @@ using EdgeWatchPlatform.API.Traceability.Interfaces.REST.Transform;
 using EdgeWatchPlatform.API.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using IamUser = EdgeWatchPlatform.API.Iam.Domain.Model.Aggregates.User;
 
 namespace EdgeWatchPlatform.API.Traceability.Interfaces.REST;
 
@@ -21,6 +22,8 @@ namespace EdgeWatchPlatform.API.Traceability.Interfaces.REST;
 public class ComponentsController(
     IRecoveredComponentCommandService commandService,
     IRecoveredComponentQueryService queryService,
+    ICustomerQueryService customerQueryService,
+    ExternalIamService externalIamService,
     IStringLocalizer<SharedResource> localizer) : ControllerBase
 {
     /// <summary>Registers a component of a customer. It starts in RECEIVED status.</summary>
@@ -36,28 +39,39 @@ public class ComponentsController(
         return ActionResultFromRegisterComponentResultAssembler.ToActionResult(result, localizer, Request);
     }
 
-    /// <summary>Lists components, optionally filtered by customer.</summary>
+    /// <summary>
+    ///     Lists the components visible to the signed-in user's organization: a supplier sees the components of its customers;
+    ///     an asset owner sees, in one consolidated view, the components of every customer linked to it with their supplier (US39).
+    /// </summary>
     [HttpGet]
+    [EndpointSummary("Get the components visible to the signed-in user's organization")]
     [ProducesResponseType(typeof(IEnumerable<ComponentResource>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetAllComponents([FromQuery] [Range(1, int.MaxValue, ErrorMessage = "InvalidCustomerId")] int? customerId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllComponents(CancellationToken cancellationToken)
     {
-        var components = customerId is { } id
-            ? await queryService.Handle(new GetAllComponentsByCustomerIdQuery(id), cancellationToken)
-            : await queryService.Handle(new GetAllComponentsQuery(), cancellationToken);
-        return Ok(components.Select(ComponentResourceFromEntityAssembler.ToResourceFromEntity));
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
+        var asAssetOwner = await externalIamService.IsAssetOwner(organizationId, cancellationToken);
+        var customers = asAssetOwner
+            ? await customerQueryService.Handle(new GetAllCustomersByLinkedAssetOwnerOrganizationIdQuery(organizationId), cancellationToken)
+            : await customerQueryService.Handle(new GetAllCustomersBySupplierOrganizationIdQuery(organizationId), cancellationToken);
+        var customersById = customers.ToDictionary(c => c.Id);
+        var components = asAssetOwner
+            ? await queryService.Handle(new GetAllComponentsByAssetOwnerOrganizationIdQuery(organizationId), cancellationToken)
+            : await queryService.Handle(new GetAllComponentsBySupplierOrganizationIdQuery(organizationId), cancellationToken);
+        return Ok(components.Select(c => ComponentResourceFromEntityAssembler.ToResourceFromEntity(c, customersById.GetValueOrDefault(c.CustomerId))));
     }
 
-    /// <summary>Gets a component by id.</summary>
+    /// <summary>Gets a component by id. Components of other organizations are reported as not found.</summary>
     [HttpGet("{id:int}", Name = "GetComponentById")]
     [ProducesResponseType(typeof(ComponentResource), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetComponentById(int id, CancellationToken cancellationToken)
     {
+        var organizationId = ((IamUser)HttpContext.Items["User"]!).OrganizationId;
         var component = await queryService.Handle(new GetComponentByIdQuery(id), cancellationToken);
-        return component is null
-            ? LocalizedProblemDetails.Create(localizer, StatusCodes.Status404NotFound, "NotFoundTitle", "ComponentNotFound", Request.Path)
-            : Ok(ComponentResourceFromEntityAssembler.ToResourceFromEntity(component));
+        var customer = component is null ? null : await customerQueryService.Handle(new GetCustomerByIdQuery(component.CustomerId), cancellationToken);
+        if (component is null || customer is null || (customer.SupplierOrganizationId != organizationId && customer.LinkedAssetOwnerOrganizationId != organizationId))
+            return LocalizedProblemDetails.Create(localizer, StatusCodes.Status404NotFound, "NotFoundTitle", "ComponentNotFound", Request.Path);
+        return Ok(ComponentResourceFromEntityAssembler.ToResourceFromEntity(component, customer));
     }
 
     /// <summary>Updates the editable data and status of a component.</summary>

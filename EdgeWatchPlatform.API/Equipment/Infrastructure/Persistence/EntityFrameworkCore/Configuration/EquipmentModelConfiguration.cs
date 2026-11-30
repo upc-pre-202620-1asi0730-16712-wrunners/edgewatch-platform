@@ -77,5 +77,23 @@ public static class EquipmentModelConfiguration
             protocol.Property(p => p.Protocol).HasUpperSnakeCaseConversion(20).IsRequired();
         });
         controller.Navigation(c => c.SupportedProtocols).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        var tag = builder.Entity<ControllerTag>();
+        tag.ToTable("controller_tags");
+        tag.HasKey(t => t.Id);
+        tag.Property(t => t.Id).IsRequired().ValueGeneratedOnAdd();
+        tag.Property(t => t.ControllerId).IsRequired();
+        tag.Property(t => t.TagName).HasMaxLength(120).IsRequired();
+        tag.Property(t => t.DataType).HasMaxLength(20).IsRequired();
+        tag.Property(t => t.Description).HasMaxLength(200).IsRequired();
+        tag.Property(t => t.Role).HasUpperSnakeCaseConversion(20).IsRequired();
+        tag.Property(t => t.ProposedSubsystemType).HasConversion(
+            v => v.HasValue ? v.Value.ToUpperSnakeCase() : null,
+            v => v == null ? null : (SubsystemType?)v.ToEnum<SubsystemType>()).HasMaxLength(30);
+        tag.Property(t => t.Parameter).HasMaxLength(40);
+        tag.Property(t => t.MappingStatus).HasUpperSnakeCaseConversion(20).IsRequired();
+        tag.HasIndex(t => new { t.ControllerId, t.TagName }).IsUnique();
+        controller.HasMany(c => c.Tags).WithOne().HasForeignKey(t => t.ControllerId).OnDelete(DeleteBehavior.Cascade);
+        controller.Navigation(c => c.Tags).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

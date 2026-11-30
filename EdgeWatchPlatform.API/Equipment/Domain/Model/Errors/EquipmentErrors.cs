@@ -41,6 +41,21 @@ public static class EquipmentErrors
     public static Error InvalidRecipeParameters(string reason) =>
         Error.Validation("Equipment.InvalidRecipeParameters", reason);
 
+    public static readonly Error ControllerTagNotFound =
+        Error.NotFound("Equipment.ControllerTagNotFound", "The tag {0} was not found in the controller.");
+
+    public static readonly Error DuplicateTagParameter =
+        Error.Conflict("Equipment.DuplicateTagParameter", "Another tag of the controller is already confirmed for the parameter {0}.");
+
+    public static Error InvalidTagMapping(string reason) =>
+        Error.Failure("Equipment.InvalidTagMapping", reason);
+
+    public static readonly Error HvofSystemHasActiveSession =
+        Error.Failure("Equipment.HvofSystemHasActiveSession", "The HVOF system {0} has an active spray session; end it before changing the status.");
+
+    public static readonly Error InvalidHvofSystemStatusTransition =
+        Error.Failure("Equipment.InvalidHvofSystemStatusTransition", "The HVOF system {0} is already in the requested status.");
+
     public static readonly Error DatabaseError =
         Error.Unexpected("Equipment.DatabaseError", "A database error occurred during the equipment operation.");
 

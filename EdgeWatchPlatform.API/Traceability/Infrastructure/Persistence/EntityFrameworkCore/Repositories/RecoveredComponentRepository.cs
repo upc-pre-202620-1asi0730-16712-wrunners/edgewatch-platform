@@ -13,4 +13,12 @@ public class RecoveredComponentRepository(AppDbContext context) : BaseRepository
 
     public async Task<bool> ExistsByCustomerIdAndSerialNumberAsync(int customerId, string serialNumber, CancellationToken cancellationToken = default) =>
         await Context.Set<RecoveredComponent>().AnyAsync(c => c.CustomerId == customerId && c.SerialNumber == serialNumber, cancellationToken);
+
+    public async Task<IEnumerable<RecoveredComponent>> FindBySupplierOrganizationIdAsync(int supplierOrganizationId, CancellationToken cancellationToken = default) =>
+        await Context.Set<RecoveredComponent>().Join(Context.Set<Customer>(), c => c.CustomerId, k => k.Id, (c, k) => new { c, k })
+            .Where(x => x.k.SupplierOrganizationId == supplierOrganizationId).Select(x => x.c).OrderBy(c => c.SerialNumber).ToListAsync(cancellationToken);
+
+    public async Task<IEnumerable<RecoveredComponent>> FindByLinkedAssetOwnerOrganizationIdAsync(int assetOwnerOrganizationId, CancellationToken cancellationToken = default) =>
+        await Context.Set<RecoveredComponent>().Join(Context.Set<Customer>(), c => c.CustomerId, k => k.Id, (c, k) => new { c, k })
+            .Where(x => x.k.LinkedAssetOwnerOrganizationId == assetOwnerOrganizationId).Select(x => x.c).OrderBy(c => c.SerialNumber).ToListAsync(cancellationToken);
 }
